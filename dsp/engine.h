@@ -1,0 +1,13 @@
+#pragma once
+struct Engine;
+extern "C" {
+Engine* engine_new(float gate);
+void engine_free(Engine*);
+void engine_add(Engine*, const float*, int n, float root);
+void engine_set_vocoder(Engine*, int enabled);
+int engine_frozen(const Engine*);
+int engine_sustaining(const Engine*);
+void engine_gate(Engine*, float);
+void engine_rewind(Engine*);
+int engine_process(Engine*,const float*,float*,int,float*);
+}

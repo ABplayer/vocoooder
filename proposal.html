@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>vocoooder · 吉他采样演唱单块企划书</title>
+<style>
+*{box-sizing:border-box}body{margin:auto;max-width:1100px;background:#f6f4eb;color:#142e2b;font:16px/1.75 system-ui,"Microsoft YaHei",sans-serif;padding:0 5% 60px}header,footer,.row{display:flex;align-items:center;justify-content:space-between;gap:22px}header,footer{padding:20px 0;font: bold 14px monospace;letter-spacing:1px}button{background:transparent;border:1px solid;border-radius:40px;color:inherit;padding:9px 18px;cursor:pointer}button:hover{background:#c5ef67}main{background:#103b36;color:white;padding:5%;border-radius:22px}svg{width:40%;flex:none}h1{font-size:clamp(36px,5vw,60px);line-height:1.2;letter-spacing:-.04em;margin:22px 0}em{font-style:normal;color:#d1f47c}main p{color:#d6e7da;max-width:27em}small,b{font:bold 14px/1.6 monospace;letter-spacing:1px}section{border-top:1px solid #94aba0;margin-top:36px}h2{font-size:25px}h2 b{color:#996224;margin-right:16px}.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}article{background:#e5eadf;border-radius:14px;padding:18px}article strong{display:block;font-size:21px;margin-bottom:7px}audio{width:100%;height:36px;margin-top:12px}td,th{padding:12px 8px;text-align:left;vertical-align:top;border-bottom:1px solid #ced6ca}th{width:24%}table{width:100%;border-collapse:collapse}aside{background:#d1f47c;padding:15px;border-radius:12px;margin:18px 0}a{color:inherit}li{padding-bottom:8px}
+@media(max-width:720px){.grid{grid-template-columns:1fr}.row{flex-direction:column}svg{width:75%}th{width:30%}main{padding:8%}footer{flex-wrap:wrap}}
+@media print{body{font-size:10pt;padding:0;print-color-adjust:exact;-webkit-print-color-adjust:exact}button,audio{display:none}section,main,tr{break-inside:avoid}section{margin-top:14px}h1{font-size:32pt}h2{font-size:16pt}svg{max-height:220px}.grid{grid-template-columns:repeat(3,1fr)}.row{flex-direction:row}}
+</style>
+<header>vocoooder / 01 <button onclick="window.print()">打印 · 保存 PDF</button></header>
+<main class="row"><div><small>早期概念稿　 /　 STM32H7</small><h1>拨一下，唱一个字。<br><em>推弦，字也跟着弯。</em></h1><p>把一段声音装进吉他单块。右手决定唱到哪个字，左手决定旋律。上台时只需吉他、单块和音箱。</p><small>单音优先　·　自定义采样　·　独立运行目标</small></div>
+<svg viewBox="0 0 320 350" role="img" aria-label="单块概念图，三个旋钮和一个旁路脚钉">
+<rect x="37" y="20" width="252" height="323" rx="21" fill="#081f1b"/><path d="M12 184H308" stroke="#afbbb2" stroke-width="30"/>
+<rect x="32" y="8" width="252" height="323" rx="20" fill="#f8f3dd"/>
+<g fill="#123d38" text-anchor="middle" font-family="monospace" font-weight="bold">
+<text x="158" y="46" font-size="28">vocoooder</text>
+<g id="knob"><circle cx="80" cy="96" r="26"/><path stroke="white" stroke-width="4" d="M80 75v12"/></g>
+<use href="#knob" transform="translate(78) rotate(35 80 96)"/><use href="#knob" transform="translate(156) rotate(-42 80 96)"/>
+<text x="80" y="143">SAMPLE</text><text x="158" y="143">MIX</text><text x="236" y="143">LEVEL</text>
+<path d="M55 188h30l7 -15 9 32 11 -44 10 56 10 -38 10 9h22l7 -10 9 24 10 -37 10 43 9 -31 8 11h43" fill="none" stroke="#e96839" stroke-width="4"/>
+<circle cx="158" cy="234" r="6" fill="#fa6230"/><circle cx="158" cy="273" r="23" fill="#c1cebf" stroke="#516962" stroke-width="5"/><circle cx="158" cy="273" r="15" fill="#fff"/><text x="158" y="318">BYPASS</text></g></svg></main>
+<section><h2><b>01</b>用三个音听懂玩法</h2>
+<div class="grid"><article><strong>啦　A3</strong>第一次拨弦，唱出 220 Hz 的「啦」。</article><article><strong>嘟　A3</strong>原位再拨，频率不变，换成「嘟」。</article><article><strong>哒　B3 ↗ C♯4</strong>第三次拨弦后推弦，保留「哒」，音高升至约 277 Hz。</article></div>
+<p>长音延续元音，制音时淡出。唱完后从头循环。连贯滑音与揉弦不主动换字。默认只听采样，可混回干声。</p>
+<aside>设计关键　｜　把「是否换字」与「唱多高」分开判断。同音重拨要换字，连续推弦要保留当前字。</aside>
+</section>
+<section><h2><b>02</b>第一阶段 · 离线试听</h2>
+<p>全部使用合成测试信号。依次对比拨弦、模拟音节和处理结果。最后一次低音拨弦用于检查循环回到首字。</p>
+<div class="grid"><article>01　模拟琴弦<audio controls src="demo/guitar.wav"></audio></article><article>02　合成音节<audio controls src="demo/voice.wav"></audio></article><article>03　效果输出<audio controls src="demo/wet.wav"></audio></article></div>
+<p>电脑端可从整段 WAV 自动切片，也可批量录入已切好的 WAV。切点可手动指定，音频和根音表保存为独立采样库。未来支持录音、逐片试听、修正后写入踏板存储。吉他端用瞬态检测定位拨弦，用 YIN 估计连续基频。先以变速重采样验证音符顺序，再用同步叠加合成人声，比较字头清晰度与元音自然度。滤波器组声码器作为独立音色候选。</p></section>
+<section><h2><b>03</b>从桌面到踏板</h2>
+<table><tr><th>信号链</th><td>6.35 mm 输入 → 1 MΩ 缓冲 → ADC → STM32H7 → 混音及限幅 → DAC → 低阻输出。放在失真之前。</td></tr>
+<tr><th>原型底板</th><td>Daisy Seed（STM32H750）提供音频接口与 SDRAM。计划开机从板载存储预读采样，音频回调禁止访问文件。48 kHz 单声道 PCM16 每分钟约 5.76 MB。</td></tr>
+<tr><th>定制板候选</th><td>STM32H743VIT6、TAC5242、OPA1652、W25Q128JV。先核对 SAI 时钟、DMA 缓冲区、引脚及满量程。参考 GuitarPedal 的模拟电路和主机测试方式。</td></tr>
+<tr><th>供电与交互</th><td>9 V 中心负极，反接保护、模拟滤波、数字旁路。八档开关选库，旋钮调灵敏度、混合与音量，双脚踏控制旁路和复位。上图为早期面板。</td></tr></table></section>
+<section><h2><b>04</b>验证顺序与放行条件</h2><ol>
+<li><strong>P1 · 离线音频</strong>　用干声与用户语音导出 WAV 和事件日志。用 100 次标注拨弦检查漏触发与误触发，合计目标 ≤ 5 次。稳定段音高中位绝对误差目标 &lt; 15 音分。</li>
+<li><strong>P2–P3 · 实时引擎</strong>　将 C++ 核心接入声卡，再移植到 Daisy。低 E 两个周期就需约 24 ms，单独测首声与稳定音高，后者 P95 目标 &lt; 40 ms。离线结果不能证明实时延迟。</li>
+<li><strong>P4–P6 · 实物</strong>　连续演奏 30 分钟无欠载，检查噪声、切换爆音与断电恢复。通过后再定制 PCB、外壳和网页编辑器。</li></ol>
+<p>首版限制为单音旋律。连读、无稳定音高的素材和扫弦需另行评估。以上指标均为设计目标。</p></section>
+<footer>早期离线原型 · 当前开发进度以 STATUS.md 为准</footer></html>

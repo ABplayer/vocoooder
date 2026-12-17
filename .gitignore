@@ -1,0 +1,21 @@
+__pycache__/
+.venv/
+prototype/engine.so
+desktop/build/
+# Local recordings, banks, renders and generated deliverables
+*.wav
+*.flac
+*.mp3
+*.vcb
+*.bin
+*.zip
+*.exe
+*.o
+demo/
+demo-bank/
+bank.json
+**/Demo-*/
+**/Take-*/
+vocoooder.html
+node_modules/
+private/

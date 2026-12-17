@@ -1,0 +1,227 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Vocoooder · 音源编辑器</title>
+<style>
+*{box-sizing:border-box}body{background:#101519;color:#eef5f5;font:15px/1.65 system-ui,"Microsoft YaHei",sans-serif;margin:0}
+main{max-width:1160px;margin:auto;padding:24px}header,.row{display:flex;align-items:center;flex-wrap:wrap;gap:10px}header{justify-content:space-between;margin-bottom:22px}
+strong{font-size:23px;letter-spacing:1px}b,output{color:#a1f1bd}small,p,label{color:#afbec8;font-size:14px}
+section{background:#1a222a;padding:20px;border:1px solid #303e47;border-radius:15px;margin-bottom:14px}
+button,select,input{color:inherit;background:#2b3945;border:1px solid #40515d;padding:9px 14px;font:inherit;border-radius:8px;cursor:pointer}
+button:hover{border-color:#98efbb}button:disabled{opacity:.42;cursor:default}.primary,.chosen{background:#9cebbc;color:#11231c;font-weight:bold}
+h2{font-size:17px;margin:0 0 15px}p{margin:10px 0 0}input[type=number]{width:94px;padding:6px}canvas{background:#0d141a;width:100%;display:block;height:216px;border-radius:10px;touch-action:none;margin:15px 0;cursor:crosshair}
+.grid{display:grid;grid-template-columns:1.45fr 1fr;gap:14px}#pads{display:grid;grid-template-columns:repeat(auto-fit,minmax(62px,1fr));gap:6px;max-height:164px;overflow:auto;margin:16px 0}
+#pads button{padding:7px 0;font:600 15px monospace}#pads small{display:block;font:11px/1.6 monospace;color:inherit;opacity:.78}
+#msg{color:#ffce88;min-height:24px;overflow-wrap:anywhere}#title{flex:1;min-width:160px;overflow-wrap:anywhere}
+progress{width:100%;accent-color:#91eeb6;margin:12px 0} @media(max-width:850px){.grid{display:block}main{padding:12px}section{padding:14px}}
+</style>
+<main><header><strong><b>▥</b> vocoooder　<small>音源编辑器　/　01</small></strong><small>本地处理　·　48 kHz　/　16 bit　/　MONO</small></header>
+<section>
+<div class="row"><button class="primary" id="openFile">打开 WAV</button><input hidden type="file" accept=".wav" id="file"><button id="demo">载入合成示例</button><span id="title">选择一段人声或其他音源</span><button id="original">▶ 原音</button><button id="stop">■ 停止</button></div>
+<canvas id="wave"></canvas>
+<div class="row"><label>静音阈值 <input id="threshold" type="number" min="-80" max="-6" value="-40"> dB</label>
+<label>最短间隔 <input id="gap" type="number" min="20" max="800" value="80"> ms</label>
+<button id="detect">重新切片</button><button id="split">从光标切开</button><button id="remove">移除选片</button></div>
+<p id="msg" role="status">导入后自动按静音切片。点击波形定位，拖动绿色边线修剪选片。</p>
+</section>
+<div class="grid"><section>
+<h2>01　切片试听　<output id="position"></output></h2>
+<div class="row"><button id="one" class="primary">▶ 选片</button><button id="all">▶ 顺序试听</button><small id="time"></small></div>
+<div id="pads"></div>
+<div class="row"><label>增益 <input type="number" id="gain" min="-36" max="12" value="0"> dB</label>
+<label>淡化 <input id="fade" type="number" min="0" max="15" value="2"> ms</label><label><input type="checkbox" checked id="normalize">逐片归一化</label></div>
+<p>试听和导出使用相同处理。这里听的是人声切片，吉他合成效果请在工作台中听。</p></section>
+<section><h2>02　音色包　<output id="size"></output></h2>
+<progress id="meter" max="1835008" value="0"></progress>
+<div class="row"><button id="save" class="primary">下载 .vcb</button><small>工作台 2.3 → 导入音色</small></div>
+<p>可选 · 写入已挂载的存储卡或设备目录</p>
+<div class="row"><select id="slot" aria-label="目标槽位"></select><button id="write">选择目录并写入…</button></div>
+<p>仅保存文件，需兼容固件才能在板上播放。关闭页面会丢失编辑进度。</p></section></div></main>
+<script>
+'use strict';
+const $=id=>document.getElementById(id), canvas=$('wave'), g=canvas.getContext('2d');
+const SR=48000, MIN=1680, LIMIT=1792*1024, demoData='__DEMO__';
+let x=new Float32Array(), clips=[], sel=0, cursor=0, drag=null, audio, source, loading=false, writing=false;
+function msg(t){$('msg').textContent=t}
+function num(id){
+ const e=$(id);
+ if(!e.checkValidity()||!e.value) throw Error('请检查参数范围');
+ return +e.value
+}
+function run(id,fn){$(id).onclick=async()=>{try{await fn()}catch(e){msg(e.name==='AbortError'?'已取消':e.message)}}}
+function stop(){if(source){source.stop();source.disconnect();source=null}}
+function draw(){
+ const w=canvas.width=canvas.clientWidth,h=canvas.height=216;
+ if(!x.length){g.fillStyle='#81939e';g.textAlign='center';g.font='15px sans-serif';g.fillText('导入音频后在这里编辑波形',w/2,h/2);return}
+ const scale=w/x.length;
+ clips.forEach(({a,b},i)=>{
+  g.fillStyle=i===sel?'#204637':'#203344';g.fillRect(a*scale,0,(b-a)*scale,h);
+  g.fillStyle='#b7cdda';g.fillText(i+1,a*scale+4,16)
+ });
+ g.fillStyle='#9bcfef';
+ for(let i=0;i<w;i++){
+  let peak=0;
+  for(let j=Math.floor(i/scale);j<Math.min(x.length,(i+1)/scale);j++)peak=Math.max(peak,Math.abs(x[j]));
+  g.fillRect(i,h/2-peak*94,1,1+peak*188)
+ }
+ if(clips.length)for(let t of [clips[sel].a,clips[sel].b]){
+  g.fillStyle='#98f2b5';g.fillRect(t*scale-1,0,2,h);g.fillRect(t*scale-4,h/2-15,8,30)
+ }
+ g.fillStyle='#ffc876';g.fillRect(cursor*scale,0,1,h)
+}
+function bytes(){return clips.reduce((n,c)=>n+8+2*(c.b-c.a),12)}
+function refresh(){
+ draw();
+ const n=clips.length,c=clips[sel],size=bytes(),ok=n>0&&n<=64&&size<=LIMIT;
+ $('pads').replaceChildren();
+ clips.forEach(({a,b},i)=>{
+  const e=document.createElement('button');
+  e.innerHTML=String(i+1).padStart(2,'0')+'<small>'+Math.round((b-a)/48)+' ms</small>';
+  if(sel===i)e.className='chosen';
+  e.onclick=()=>{stop();sel=i;cursor=Math.floor((a+b)/2);refresh()};
+  $('pads').append(e)
+ });
+ $('position').value=n?(sel+1)+' / '+n:'—';
+ $('time').textContent=c?(c.a/SR).toFixed(3)+' – '+(c.b/SR).toFixed(3)+' s':'';
+ $('meter').value=n?size:0;
+ $('size').value=n>64?'超过 64 片':size>LIMIT?'超出容量':Math.ceil((n?size:0)/1024)+' / 1792 KiB';
+ for(const id of ['one','all','remove','split'])$(id).disabled=!n||loading;
+ for(const id of ['detect','original'])$(id).disabled=!x.length||loading;
+ $('save').disabled=!ok||loading;
+ $('write').disabled=!ok||loading||writing||!window.showDirectoryPicker;
+ if(!window.showDirectoryPicker)$('write').textContent='请下载后手动复制';
+}
+function detect(){
+ const threshold=10**(num('threshold')/20), gap=num('gap')*48;
+ stop();clips=[];sel=cursor=0;
+ let last;
+ for(let i=0;i<x.length;i+=240){
+  let power=0;
+  for(let j=i;j<Math.min(i+240,x.length);j++)power+=x[j]*x[j];
+  if(power<240*threshold*threshold)continue;
+  if(!last||i-last.b>=gap){last={a:i};clips.push(last)}
+  last.b=Math.min(x.length,i+240)
+ }
+ clips=clips.filter(c=>c.b-c.a>=720);
+ for(const c of clips){
+  c.b=Math.min(x.length,c.b+480);
+  // Remove weak leading frames so a trigger reaches the vowel promptly.
+  const peak=peakOf(c);
+  let a=c.a;
+  while(a+MIN<c.b&&Math.abs(x[a])<peak*.08)a++;
+  c.a=Math.max(c.a,a-48)
+ }
+ clips=clips.filter(c=>c.b-c.a>=MIN);
+ if(!clips.length){clips=[{a:0,b:x.length}];msg('没有检测到独立片段，暂保留整段。请调整阈值或手动切开。')}
+ else msg('检测到 '+clips.length+' 片。点击波形定位，拖动选片两端的绿线修剪。每片至少 35 ms。');
+ refresh()
+}
+async function load(file){
+ if(loading)return;
+ if(file.size>64000000)throw Error('文件上限 64 MB');
+ num('threshold');num('gap');
+ loading=true;stop();refresh();
+ try{
+  const bytes=await file.arrayBuffer();
+  if(new TextDecoder().decode(bytes.slice(8,12))!=='WAVE')throw Error('请选择 WAV 音频');
+  const buf=await new OfflineAudioContext(1,1,SR).decodeAudioData(bytes);
+  if(buf.length<MIN||buf.duration>120)throw Error('支持 35 ms 到 120 秒的 WAV');
+  const mono=new Float32Array(buf.length);
+  for(let i=0;i<buf.numberOfChannels;i++){
+   const ch=buf.getChannelData(i);
+   for(let j=0;j<mono.length;j++)mono[j]+=ch[j]/buf.numberOfChannels
+  }
+  num('threshold');num('gap');x=mono;
+  $('title').textContent=file.name+' · '+buf.duration.toFixed(2)+' s';detect()
+ }finally{loading=false;refresh()}
+}
+$('demo').hidden=demoData.startsWith('_');
+run('demo',()=>load(new File([Uint8Array.from(atob(demoData),v=>v.charCodeAt(0))],'sequence.wav')));
+run('openFile',()=>$('file').click());
+$('file').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(f)try{await load(f)}catch(e){msg(e.message)}};
+run('detect',detect);
+run('remove',()=>{stop();clips.splice(sel,1);sel=Math.max(0,sel-1);refresh()});
+run('split',()=>{
+ const c=clips[sel];
+ if(cursor-c.a<MIN||c.b-cursor<MIN)throw Error('请在选片内点击，左右各留至少 35 ms');
+ stop();clips.splice(sel,1,{a:c.a,b:cursor},{a:cursor,b:c.b});refresh()
+});
+const frame=e=>Math.max(0,Math.min(x.length,Math.round(e.offsetX*x.length/canvas.clientWidth)));
+canvas.onpointerdown=e=>{
+ if(!clips.length||loading)return;
+ stop();cursor=frame(e);
+ const c=clips[sel],key=Math.abs(c.a-cursor)<Math.abs(c.b-cursor)?'a':'b';
+ if(Math.abs(c[key]-cursor)*canvas.clientWidth/x.length<7){
+  drag=key;canvas.setPointerCapture(e.pointerId)
+ }else{
+  const i=clips.findIndex(c=>cursor>=c.a&&cursor<c.b);
+  if(i>=0)sel=i
+ }
+ refresh()
+};
+canvas.onpointermove=e=>{
+ if(!drag||!clips.length)return;
+ const c=clips[sel],start=drag==='a';
+ const lo=start?(clips[sel-1]?.b??0):c.a+MIN, hi=start?c.b-MIN:(clips[sel+1]?.a??x.length);
+ cursor=c[drag]=Math.min(hi,Math.max(lo,frame(e)));refresh()
+};
+canvas.onlostpointercapture=canvas.onpointerup=canvas.onpointercancel=()=>drag=null;
+function peakOf({a,b}){
+ let peak=0;
+ for(let j=a;j<b;j++)peak=Math.max(peak,Math.abs(x[j]));
+ return peak
+}
+function render({a,b}){
+ const n=b-a,v=new Float32Array(n),k=10**(num('gain')/20)*($('normalize').checked?.915/Math.max(.01,peakOf({a,b})):1),f=num('fade')*48;
+ let clipped=false;
+ for(let j=0;j<n;j++){
+  const y=x[a+j]*k*(f?Math.min(1,j/f,(n-1-j)/f):1);
+  if(Math.abs(y)>1)clipped=true;
+  v[j]=Math.max(-1,Math.min(1,y))
+ }
+ if(clipped)msg('出现削波，建议降低增益。');
+ return v
+}
+function play(parts){
+ stop();audio??=new AudioContext();audio.resume();
+ const buf=audio.createBuffer(1,parts.reduce((n,c)=>n+c.length,0),SR);
+ let pos=0;for(const c of parts){buf.copyToChannel(c,0,pos);pos+=c.length}
+ source=audio.createBufferSource();source.buffer=buf;source.connect(audio.destination);source.start()
+}
+run('one',()=>play([render(clips[sel])]));run('all',()=>play(clips.map(render)));
+run('original',()=>play([x]));run('stop',stop);
+function pack(){
+ if(!clips.length||clips.length>64||bytes()>LIMIT)throw Error('超出音色包限制');
+ const data=new Uint8Array(bytes()),view=new DataView(data.buffer);
+ let p=0;
+ function put(n){view.setUint32(p,n,true);p+=4}
+ put(0x31424356);put(clips.length);
+ for(const c of clips){
+  const pcm=render(c);put(pcm.length);put(0);
+  for(const y of pcm){view.setInt16(p,Math.round(y*32767),true);p+=2}
+ }
+ let crc=-1;
+ for(let i=0;i<p;i++){
+  crc^=data[i];
+  for(let j=0;j<8;j++)crc=(crc>>>1)^((crc&1)?0xedb88320:0)
+ }
+ put(~crc);return data
+}
+for(let i=1;i<=8;i++)$('slot').add(new Option('槽位 0'+i,'BANK0'+i+'.vcb'));
+run('save',()=>{
+ const a=document.createElement('a');a.download=$('slot').value;
+ a.href=URL.createObjectURL(new Blob([pack()]));a.click();setTimeout(()=>URL.revokeObjectURL(a.href),30000)
+});
+run('write',async()=>{
+ const data=pack(),name=$('slot').value;
+ writing=true;refresh();
+ try{
+  const dir=await showDirectoryPicker({mode:'readwrite'});
+  if(!confirm('将保存到 '+dir.name+'/'+name+'，会覆盖同名文件。确认写入？'))return;
+  const file=await dir.getFileHandle(name,{create:true}),stream=await file.createWritable();
+  await stream.write(data);await stream.close();
+  const check=new Uint8Array(await (await file.getFile()).arrayBuffer());
+  if(check.length!==data.length||!data.every((v,i)=>v===check[i]))throw Error('文件回读失败，请重试');
+  msg(name+' 已保存并回读一致。尚未验证固件加载。')
+ }finally{writing=false;refresh()}
+});
+window.onresize=draw;refresh()
+</script></html>
