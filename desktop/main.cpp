@@ -33,13 +33,19 @@ wstring fromUTF8(const char* s){
 }
 HWND win, combos[4];
 fs::path baseDir;
+#ifndef VOCO_FIXED
 wstring message=L"先在 03 区选算法，再连接声卡。切换前需断开，默认使用声码器。可点「演示录制」试听。";
+#else
+wstring message=L"固定 16 片，字头先行。连接声卡后点「纯效果」，请关闭声卡直通。";
+#endif
 unique_ptr<Studio> studio;
 unique_ptr<Take> take;
 vector<float> demo;
 size_t demoPos=0;
 bool sim=false, live=false, playing=false, ready=false;
-int channel=0, mode=0, gateDB=-38, volumeDB=-12, wet=100, note=0, playTrack=0;
+int channel=0, mode=0, gateDB=-38, volumeDB=-12, note=0, playTrack=0;
+bool automatic=true;
+float thresholdDB=-38;
 float pitch=0;
 bool rescue=false, testUnpitched=false, useVocoder=true, frozen=false;
 unsigned initialDrops=0;
@@ -63,8 +69,8 @@ void controls(){
 void configure(){
     if(!studio) return;
     studio->mode=mode;
-    studio->mix=wet;
     studio->gate=gateDB;
+    studio->automatic=automatic;
     studio->gain=volumeDB;
 }
 
@@ -85,6 +91,7 @@ struct Resource {
 };
 vector<uint8_t> pack;
 int slotCount=16;
+#ifndef VOCO_FIXED
 bool loadPack(const fs::path& path){
     ifstream f(path,ios::binary|ios::ate);
     auto len=f.tellg();
@@ -113,8 +120,10 @@ void choosePack(){
         else message=L"音色包损坏、超限或版本不符，保留原音色。";
     }
 }
+#endif
 void prepare(){
     studio=make_unique<Studio>();
+#ifndef VOCO_FIXED
     if(!pack.empty()){
         vcb::Bank view;
         if(!vcb::parse(pack.data(),pack.size(),view)) throw runtime_error("Invalid pack");
@@ -137,6 +146,9 @@ void prepare(){
     }
     studio->vocoder=useVocoder;
     engine_set_vocoder(studio->engine.get(),useVocoder);
+#else
+    useVocoder=false;
+#endif
     configure();
     note=0; rescue=false; frozen=false; pitch=0; maxUs=0;
     history.clear();
@@ -178,6 +190,7 @@ void drain(){
         h.us=b.us; history.push_back(h);
         if(history.size()>800) history.pop_front();
         maxUs=max(maxUs,b.us);
+        thresholdDB=db(b.threshold);
         pitch=b.hz; note=b.note; rescue=b.rescue; frozen=b.frozen;
         if(recording() && (!take->append(b,s) || take->frames>=SR*60u*60u)){
             finishTake();
@@ -237,7 +250,7 @@ void stop(){
 }
 bool openDevice(bool replay){
     if(!ready || choice(1)<0 || (!replay && choice(0)<0) || devices[1].empty() || (!replay && devices[0].empty())){
-        message=L"未找到所需设备。请连接声卡后刷新，或使用演示录制。";
+        message=L"未找到所需设备。请连接声卡后刷新。";
         return false;
     }
     auto cfg=ma_device_config_init(replay?ma_device_type_playback:ma_device_type_duplex);
@@ -250,6 +263,10 @@ bool openDevice(bool replay){
     }
     cfg.sampleRate=SR;
     cfg.periodSizeInFrames=128u<<choice(3);
+#ifdef VOCO_FIXED
+    // Process the actual device callback size. Player accepts partial hops.
+    if(!replay) cfg.noFixedSizedCallback=MA_TRUE;
+#endif
     cfg.dataCallback=replay?playback:callback;
     auto result=ma_device_init(&ctx,&cfg,&device);
     if(result==MA_SUCCESS){
@@ -265,7 +282,7 @@ void connect(){
     live=openDevice(false);
     if(live){
         lastTick=GetTickCount64();
-        message=L"声卡已连接。拨弦检查 DRY 电平，再选择干声或效果监听。请关闭声卡直通。";
+        message=L"声卡已连接。拨弦检查 DRY 电平，点「纯效果」监听。请关闭声卡直通。";
     }
     controls();
 }
@@ -285,7 +302,7 @@ void replay(int c){
     controls();
 }
 void demoStart(){
-    mode=2; wet=100; volumeDB=-12; gateDB=-38;
+    mode=2; volumeDB=-12; gateDB=-38;
     prepare();
     demoPos=0;
     sim=true;
@@ -410,10 +427,18 @@ void paint(){
     int heights[]={12,24,38,19,29,12};
     for(int i=0;i<6;i++) box(26+7*i,42-heights[i]/2,4,heights[i],green,2);
     text(81,18,190,44,L"vocoooder",fg,30,700);
-    text(265,25,210,32,L"吉他采样工作台    /    2.3",muted,15);
+#ifndef VOCO_FIXED
+    text(265,25,210,32,L"吉他采样工作台    /    2.5.1",muted,15);
+#else
+    text(265,25,210,32,L"吉他采样工作台    /    F03",muted,15);
+#endif
     text(480,25,230,32,sim?L"模拟输入  ·  48 kHz":playing?L"回放  "+durationText(played.load()):
          live?(ctx.backend==ma_backend_wasapi?L"WASAPI  ·  48 kHz":L"WinMM  ·  48 kHz"):L"声卡未连接",live||sim?green:muted,15,600,DT_RIGHT);
+#ifndef VOCO_FIXED
     button(1,736,23,148,38,L"演示录制  ·  8 s",!sim&&!live&&!playing);
+#else
+    text(736,23,148,38,L"SEED3  /  03",green,15,600,DT_RIGHT);
+#endif
     button(2,898,23,158,38,L"操作指南",!sim&&!live);
     box(24,86,316,310,panel);
     text(44,99,270,30,L"01    连接声卡",fg,19,700);
@@ -424,15 +449,18 @@ void paint(){
     button(3,44,342,82,38,L"刷新",!live&&!playing&&!sim);
     button(4,136,342,182,38,live?L"断开声卡":L"连接声卡",!playing&&!sim&&!recording(),live?raised:green);
     box(24,410,316,244,panel);
-    text(44,423,250,30,L"02    选择监听",fg,19,700);
-    const wchar_t* modes[]={L"静音",L"干声",L"效果"};
-    for(int i=0;i<3;i++)
-        button(10+i,44+94*i,465,86,34,modes[i],!playing,mode==i?(i==0?yellow:green):raised);
-    param(20,511,L"触发阈值",to_wstring(gateDB)+L" dB");
-    param(22,555,L"效果占比",to_wstring(wet)+L" %");
+    text(44,423,128,30,L"02    监听",fg,19,700);
+    wstring gateLabel=automatic?L"自动门限":L"固定门限";
+    if(live||sim) gateLabel+=L" "+fmt(thresholdDB,0)+L" dB";
+    button(26,155,421,163,34,gateLabel,!playing,automatic?green:raised);
+    button(10,44,465,104,34,L"静音",!playing,mode==0?yellow:raised);
+    button(12,156,465,162,34,L"纯效果  100%",!playing,mode==2?green:raised);
+    param(20,511,automatic?L"门限基准":L"触发门限",to_wstring(gateDB)+L" dB");
+    text(44,555,276,34,L"干声仅录制  ·  请关闭声卡直通",muted,15);
     param(24,599,L"监听音量",to_wstring(volumeDB)+L" dB");
     box(358,86,698,568,panel);
     text(382,99,157,30,L"03    实时信号",fg,19,700);
+#ifndef VOCO_FIXED
     if(!live && !sim && !playing){
         button(40,538,99,117,30,L"声码器",true,useVocoder?green:raised);
         button(41,663,99,117,30,L"采样变调",true,useVocoder?raised:green);
@@ -444,6 +472,10 @@ void paint(){
     }
     if(!live&&!sim&&!playing) button(43,914,99,116,30,L"恢复内置",!pack.empty());
     else button(5,914,99,116,30,L"回到首字",live||sim);
+#else
+    text(532,99,365,30,L"字头先行  /  16 个音节  ·  四音区",green,15,600,DT_RIGHT);
+    button(5,914,99,116,30,L"回到首字",live);
+#endif
     box(382,142,648,70,bg,8);
     unsigned drops=studio?studio->dropped.load():0;
     wstring metrics[]={pitch?fmt(pitch)+L" Hz":L"—",note?to_wstring((note-1)%slotCount+1)+L" / "+to_wstring(slotCount):L"—",
@@ -471,16 +503,22 @@ void paint(){
 }
 void guide(){
     MessageBoxW(win,
+#ifndef VOCO_FIXED
         L"连接前在 03 区选算法。声码器用吉他做载波，采样尾部自动 Freeze；采样变调沿用上一版。\n"
+#else
+        L"固定音色版。单音逐次拨弦，推弦改变当前音高，消音结束采样。\n"
+#endif
         L"① 吉他接声卡 INST / Hi-Z，戴耳机，先调低音量并关闭 Direct Monitor。\n"
         L"选择输入、输出和吉他所在的通道，点「连接声卡」。建议同一声卡，48 kHz。\n\n"
         L"② 拨弦确认蓝色 DRY 有信号，强拨峰值建议 −12 至 −6 dBFS。\n"
-        L"选择「干声」或「效果」监听。效果占比只影响效果模式的 OUT。\n"
-        L"漏触发可调低阈值，误触发可调高。回到首字后，下一次拨弦从第 1 片开始。\n\n"
+        L"点「纯效果」监听。干声仅单独记录和回放，不混入实时输出。\n"
+        L"默认自动门限。点门限按钮可改为固定，数值为当前实际门限。回到首字后，下一次拨弦从第 1 片开始。\n\n"
         L"③ 点「开始录音」，演奏后点「停止并保存」。静音时也录干声和纯效果。\n"
         L"④ 点击下方按钮分别回放最近一条录音，回放会断开输入。打开录音目录查看 report.html、WAV、"
         L"metrics.csv 和 summary.csv。单次最长 60 分钟，每分钟约 27 MB。\n\n"
+#ifndef VOCO_FIXED
         L"未连接声卡时可点「演示录制」。该模式静默录制模拟信号，不采集麦克风。\n"
+#endif
         L"处理耗时不包含声卡延迟。若有爆音，停止并断开后试用更大缓冲。",
         L"vocoooder   /   快速上手",MB_OK|MB_ICONINFORMATION);
 }
@@ -501,6 +539,7 @@ void chooseDir(){
     } else message=L"无法打开目录选择器。";
 }
 void action(int id){
+#ifndef VOCO_FIXED
     if(!live&&!playing&&!sim){
         if(id==42) choosePack();
         if(id==43){pack.clear(); slotCount=16; note=0; message=L"已恢复内置合成音色。";}
@@ -511,6 +550,7 @@ void action(int id){
                            L"采样变调 · 使用 TD-PSOLA 跟随吉他基频。连接声卡或演示录制后生效。";
     }
     if(id==1 && !live&&!playing&&!sim) demoStart();
+#endif
     if(id==2 && !live&&!sim) guide();
     if(id==3 && !live&&!playing&&!sim) {scan(); message=L"已刷新设备列表。";}
     if(id==4 && !playing&&!sim&&!recording()){
@@ -532,9 +572,9 @@ void action(int id){
         if(ec || INT_PTR(ShellExecuteW(win,L"open",dir.c_str(),nullptr,nullptr,SW_SHOWNORMAL))<=32)
             message=L"无法打开目录  "+dir.wstring();
     }
-    if(id>=10 && id<=12 && !playing) mode=id-10;
+    if((id==10 || id==12) && !playing) mode=id-10;
+    if(id==26 && !playing) automatic=!automatic;
     if(id==20||id==21) gateDB=clamp(gateDB+(id==20?-2:2),-66,-12);
-    if(id==22||id==23) wet=clamp(wet+(id==22?-5:5),0,100);
     if(id==24||id==25) volumeDB=clamp(volumeDB+(id==24?-2:2),-48,0);
     if(id>=30 && id<=32) replay(id-30);
     configure();
@@ -553,7 +593,12 @@ LRESULT CALLBACK proc(HWND hwnd,UINT msg,WPARAM wp,LPARAM lp){
             CBS_DROPDOWNLIST|WS_CHILD|WS_VISIBLE|WS_VSCROLL|WS_TABSTOP,0,0,0,0,win,nullptr,nullptr,nullptr);
         addOption(2,L"1   /   左"); addOption(2,L"2   /   右");
         for(auto s:{L"128 帧",L"256 帧",L"512 帧",L"1024 帧"}) addOption(3,s);
-        SendMessageW(combos[2],CB_SETCURSEL,0,0); SendMessageW(combos[3],CB_SETCURSEL,1,0);
+        SendMessageW(combos[2],CB_SETCURSEL,0,0);
+#ifdef VOCO_FIXED
+        SendMessageW(combos[3],CB_SETCURSEL,0,0);
+#else
+        SendMessageW(combos[3],CB_SETCURSEL,1,0);
+#endif
         scan(); layout(); SetTimer(win,1,32,nullptr); return 0;
     case WM_ERASEBKGND: return 1;
     case WM_SIZE: if(win && wp!=SIZE_MINIMIZED) layout(); return 0;
@@ -593,6 +638,7 @@ LRESULT CALLBACK proc(HWND hwnd,UINT msg,WPARAM wp,LPARAM lp){
 }
 int WINAPI wWinMain(HINSTANCE inst,HINSTANCE,LPWSTR args,int show){
     SetProcessDPIAware();
+#ifndef VOCO_FIXED
     Resource data(102);
     while(data.left) demo.push_back(data.read<int16_t>()/32768.f);
     if(wstring(args)==L"--pack-test"){ if(!loadPack(L"test.vcb")) return 2; args=const_cast<LPWSTR>(L"--vocoder-test"); }
@@ -604,6 +650,18 @@ int WINAPI wWinMain(HINSTANCE inst,HINSTANCE,LPWSTR args,int show){
         while(sim) demoStep(1536);
         return take && take->good() && fs::exists(take->folder/"report.html") && take->frames==demo.size() && take->triggers==16 ? 0 : 1;
     }
+#else
+    if(wstring(args)==L"--fixed-test"){
+        ifstream test("test.f32",ios::binary);
+        float x;
+        while(test.read(reinterpret_cast<char*>(&x),sizeof x)) demo.push_back(x);
+        if(demo.empty()) return 2;
+        baseDir=fs::current_path();
+        demoStart();
+        while(sim) demoStep(1536);
+        return take && take->good() && take->frames==demo.size() ? 0 : 1;
+    }
+#endif
     CoInitializeEx(nullptr,COINIT_APARTMENTTHREADED);
     wchar_t path[MAX_PATH]{};
     if(SUCCEEDED(SHGetFolderPathW(nullptr,CSIDL_PERSONAL|CSIDL_FLAG_CREATE,nullptr,0,path)))

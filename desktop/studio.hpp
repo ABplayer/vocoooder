@@ -23,7 +23,11 @@ struct Block {
     float data[3][N]{};
     bool rescue=false, vocoder=false, frozen=false;
     int n=0, note=0, mode=0, gate=0, mix=0, gain=0;
-    float hz=0, us=0;
+    float hz=0, us=0, threshold=0;
+    bool automatic=true;
+#ifdef VOCO_FIXED
+    int picks=0,heads=0,headMs=-1,vowelMs=-1,carried=0;
+#endif
     uint64_t start=0;
 };
 struct Stats {
@@ -46,14 +50,15 @@ struct Stats {
 struct Studio {
     std::unique_ptr<Engine,decltype(&engine_free)> engine{engine_new(.012f),engine_free};
     bool vocoder=false; // constant for one stream
-    std::atomic<int> mode{0}, gate{-38}, gain{-12}, mix{100};
+    std::atomic<bool> automatic{true};
+    std::atomic<int> mode{0}, gate{-38}, gain{-12};
     std::atomic<bool> rewind{false};
     std::atomic<unsigned> dropped{0}, head{0}, tail{0};
     static constexpr unsigned capacity=1024;
     std::array<Block,capacity> ring;
     Block current;
     uint64_t position=0;
-    float dryGain=0,wetGain=0;
+    float wetGain=0;
     void publish(){
         if(!current.n) return;
         unsigned h=head.load(std::memory_order_relaxed), next=(h+1)%capacity;
@@ -78,23 +83,28 @@ struct Studio {
             auto& b=current;
             if(!b.n){
                 b.start=position;
-                b.mode=mode.load(); b.mix=mix.load(); b.gain=gain.load(); b.gate=gate.load();
+                b.mode=mode.load()==2 ? 2 : 0; b.mix=100; b.gain=gain.load(); b.gate=gate.load();
                 b.us=0; b.rescue=false; b.frozen=false; b.vocoder=vocoder;
                 engine_gate(engine.get(),lin(b.gate));
+                b.automatic=automatic.load();
+                engine_auto_gate(engine.get(),b.automatic);
                 if(rewind.exchange(false)) engine_rewind(engine.get());
             }
             int count=std::min(N-b.n,frames);
             for(int i=0;i<count;++i) b.data[0][b.n+i]=input?input[i*stride]:0.f;
             b.note=engine_process(engine.get(),b.data[0]+b.n,b.data[1]+b.n,count,&b.hz);
+            b.threshold=engine_threshold(engine.get());
+#ifdef VOCO_FIXED
+            engine_timing(engine.get(),&b.picks,&b.heads,&b.headMs,&b.vowelMs,&b.carried);
+#endif
             b.frozen|=engine_frozen(engine.get())!=0;
             b.rescue|=engine_sustaining(engine.get())!=0;
-            float g=b.mode?lin(b.gain):0.f;
-            float ratio=b.mode==2?b.mix*.01f:0.f;
+            // Keep DI available for analysis, but never route it to live output.
+            float g=b.mode==2?lin(b.gain):0.f;
             for(int i=0;i<count;++i){
-                dryGain+=.025f*(g*(1-ratio)-dryGain);
-                wetGain+=.025f*(g*ratio-wetGain);
+                wetGain+=.025f*(g-wetGain);
                 int j=b.n+i;
-                float v=std::clamp(dryGain*b.data[0][j]+wetGain*b.data[1][j],-1.f,1.f);
+                float v=std::clamp(wetGain*b.data[1][j],-1.f,1.f);
                 b.data[2][j]=v;
                 if(stereo) stereo[2*i]=stereo[2*i+1]=v;
             }
@@ -142,9 +152,12 @@ struct Take {
             header(wav[i],0);
         }
         csv.open(dest/"metrics.csv");
-        csv<<"time_s,frames,sequence_count,slot,input_hz,mode,wet_percent,level_db,gate_db,process_us,rescue_active,algorithm,freeze_active";
+        csv<<"time_s,frames,sequence_count,slot,input_hz,mode,wet_percent,level_db,gate_db,process_us,rescue_active,algorithm,freeze_active,auto_gate,effective_gate_dbfs";
         for(auto key:{"dry","wet","out"})
             csv<<","<<key<<"_peak_dbfs,"<<key<<"_rms_dbfs,"<<key<<"_clip_samples";
+#ifdef VOCO_FIXED
+        csv<<",pick_count,head_count,head_wait_ms,vowel_wait_ms,carried_count";
+#endif
         csv<<"\n";
         active=good();
         return active;
@@ -153,7 +166,13 @@ struct Take {
     bool append(const Block& b,const Stats& s){
         report.sample(s,b);
         csv<<std::setprecision(10)<<frames/double(SR)<<','<<b.n<<','<<b.note<<','<<(b.note?(b.note-1)%slotCount+1:0)
-           <<','<<b.hz<<','<<b.mode<<','<<b.mix<<','<<b.gain<<','<<b.gate<<','<<b.us<<','<<b.rescue<<','<<(b.vocoder?"vocoder":"psola")<<','<<b.frozen;
+           <<','<<b.hz<<','<<b.mode<<','<<b.mix<<','<<b.gain<<','<<b.gate<<','<<b.us<<','<<b.rescue<<','
+#ifdef VOCO_FIXED
+           <<"fixed03"
+#else
+           <<(b.vocoder?"vocoder":"psola")
+#endif
+           <<','<<b.frozen<<","<<b.automatic<<","<<db(b.threshold);
         for(int c=0;c<3;c++){
             char buffer[N*3];
             for(int i=0;i<b.n;i++){
@@ -166,6 +185,9 @@ struct Take {
             clips[c]+=s.clips[c];
             csv<<','<<db(s.peak[c])<<','<<db(s.rms[c])<<','<<s.clips[c];
         }
+#ifdef VOCO_FIXED
+        csv<<','<<b.picks<<','<<b.heads<<','<<b.headMs<<','<<b.vowelMs<<','<<b.carried;
+#endif
         csv<<'\n';
         maxUs=std::max(maxUs,b.us);
         triggers+=std::max(0,b.note-previous);

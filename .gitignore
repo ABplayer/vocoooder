@@ -19,3 +19,19 @@ bank.json
 vocoooder.html
 node_modules/
 private/
+
+/fixed/build/
+# Private sample archives, generated banks and local test captures
+*.7z
+*.rar
+*.aiff
+*.ogg
+*.f32
+*.pcm
+*.elf
+*.hex
+*.map
+/fixed/bank.cpp
+/fixed/trace.csv
+/fixed/test
+/fixed/private/

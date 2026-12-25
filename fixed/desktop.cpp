@@ -1,0 +1,30 @@
+// SPDX-License-Identifier: GPL-2.0-only
+#include "../dsp/engine.h"
+#include "player.h"
+
+struct Engine {
+    fixed::Player player;
+    std::vector<float> samples;
+    Engine(float gate):samples(fixed::frames){
+        player.init(samples.data());
+        player.reference=gate;
+    }
+};
+Engine* engine_new(float g){return new Engine(g);}
+void engine_free(Engine* e){delete e;}
+void engine_gate(Engine* e,float g){e->player.reference=g;}
+void engine_auto_gate(Engine* e,int a){e->player.automatic=a!=0;}
+float engine_threshold(const Engine* e){return e->player.gate;}
+int engine_frozen(const Engine*){return 0;}
+int engine_sustaining(const Engine*){return 0;}
+void engine_timing(const Engine* e,int* picks,int* heads,int* headMs,int* vowelMs,int* carried){
+    const auto& p=e->player;
+    *picks=p.pickCount; *heads=p.headStarts; *headMs=p.headDelay;
+    *vowelMs=p.vowelDelay; *carried=p.carried;
+}
+void engine_rewind(Engine* e){e->player.rewind();}
+int engine_process(Engine* e,const float* x,float* y,int n,float* hz){
+    e->player.process(x,y,n);
+    *hz=e->player.hz;
+    return e->player.count;
+}
