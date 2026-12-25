@@ -1,6 +1,7 @@
 // Mono 48 kHz. All vectors are prepared before the first process() call.
 #include <algorithm>
 #include "engine.h"
+#include "input.h"
 #include "sustain.h"
 #include "vocoder.h"
 #include <array>
@@ -80,7 +81,8 @@ struct Voice {
         int r = clip->radius;
         // Stretch grains for large downward intervals to avoid gaps.
         int width = std::max(r, int(std::ceil(.85f*target)));
-        float sustain=std::clamp((age-960)/2880.f,0.f,.8f);
+        // Preserve vowel movement until the loop, then settle on a stable grain.
+        float sustain=std::clamp((age-stop*.65f)/2880.f,0.f,.8f);
         for (int j=-width; j<=width; ++j) {
             int k = (cursor+width+j)&4095;
             float w = .5f+.5f*std::cos(pi*j/width);
@@ -90,6 +92,13 @@ struct Voice {
             int ref=std::clamp(a+clip->anchor-*it,0,int(clip->data.size())-2);
             float base=clip->data[ref]+(clip->data[ref+1]-clip->data[ref])*(pos-a);
             v+=sustain*(base-v);
+            // On large downward shifts a stretched grain lowers all the
+            // formants. Restore detail using a native-rate window at the epoch.
+            if(width>r && age<stop){
+                int pos0=std::clamp(*it+j,0,int(clip->data.size())-1);
+                float mix=std::min(.34f,float(width-r)/width)*(1-sustain);
+                v+=mix*(clip->data[pos0]-v);
+            }
             sum[k] += w*v;
             weight[k] += w;
         }
@@ -146,40 +155,58 @@ struct Engine {
     std::vector<Clip> bank;
     Voice voice;
     voc::Vocoder vocoder;
-    bool useVocoder=false;
+    bool useVocoder=false, automatic=true;
+    voc::Mains mains;
+    voc::Sensitivity sensitivity;
+    float reference=.012f;
     std::array<float,360> history{};
-    int phase=0, blocks=0, last=-100, pending=-1, count=0, quiet=0;
+    int phase=0, blocks=0, pending=-1, count=0, quiet=0;
     int missing=0, release=0;
+    bool reacquire=false;
+    float candidate=0;
+    int consistent=0;
     void releaseNote(int frames){
         if(volume>0){
             volume=0;
             release=frames;
         }
     }
-    float power=0, avg=0, sub=0, gain=0, volume=0, hz=0, gate=.012f;
+    float power=0, sub=0, gain=0, volume=0, hz=0, gate=.012f;
 
     float yin() const {
-        float d[169]={}, total=0;
-        for(int lag=1;lag<=168;++lag) {
+        float d[225]={}, total=0, best=.62f, fallback=0;
+        for(int lag=1;lag<=224;++lag) {
             float v=0;
-            for(int j=0;j<192;++j) {
+            int span=std::min(192,360-lag);
+            for(int j=0;j<span;++j) {
                 float delta=history[j]-history[j+lag];
                 v+=delta*delta;
             }
+            v*=192.f/span;
             total+=v;
             d[lag]=total>1e-9f ? v*lag/total : 1.f;
-            if(lag>=10 && d[lag-1]<.18f && d[lag-2]>d[lag-1] && d[lag]>=d[lag-1]) {
+            if(lag>=10 && d[lag-1]<best && d[lag-2]>d[lag-1] && d[lag]>=d[lag-1]) {
                 float left=d[lag-2]-d[lag-1], right=d[lag]-d[lag-1];
-                return 12000.f/(lag-1+.5f*(left-right)/(left+right));
+                float pitch=12000.f/(lag-1+.5f*(left-right)/(left+right));
+                if(d[lag-1]<.18f) return pitch;
+                // Allow a weaker periodic component when adjacent strings ring.
+                best=d[lag-1];
+                fallback=pitch;
             }
         }
-        return 0;
+        return fallback;
     }
 
     void analyze() {
         ++blocks;
         float level=std::sqrt(power/hop);
+        float raw=std::sqrt(mains.raw/hop);
+        bool mainsOnly=mains.humOnly();
+        if(raw<.023f && mainsOnly && (vocoder.detector.quiet>=2 || mains.lineHops>=6)) level=0;
+        level=std::min(level,raw);
         power=0;
+        sensitivity.update(level,reference,vocoder.detector.quiet>=2,count>0);
+        gate=automatic?sensitivity.threshold:reference;
         if(useVocoder){
             // Free-voice/CC64 equivalent: advance exactly once per pick.
             // The counter survives rests. YIN is a meter, not a trigger.
@@ -191,46 +218,54 @@ struct Engine {
             std::move(history.begin()+60,history.end(),history.begin());
             return;
         }
-        // A confirmed rest rearms the detector even when the previous
-        // loud note still dominates the slow envelope.
-        if(level>gate && (quiet>=2 || level>avg*1.8f) && blocks-last>=10 && pending<0) {
-            last=blocks;
-            pending=blocks;
-        }
-        avg=.78f*avg+.22f*level;
-        quiet=level<gate*.65f ? quiet+1 : 0;
+        if(vocoder.detector.update(level,gate) && pending<0) pending=blocks;
+        quiet=vocoder.detector.quiet;
         // Two silent hops confirm a mute. The 15 ms fade fits inside
         // the analysis delay, so even staccato notes have no length floor.
-        if(quiet>=2) { releaseNote(3*hop); pending=-1; }
-        float f=level>gate*.65f ? yin() : 0;
+        if(quiet>=2) { reacquire=false; releaseNote(3*hop); pending=-1; }
+        float f=!quiet ? yin() : 0;
         missing=f>0 ? 0 : missing+1;
-        if(missing>=5 && pending<0) releaseNote(hop);
+        if(missing>=12 && pending<0 && volume>0) {reacquire=true; releaseNote(hop); }
+        // Reacquire after a noisy attack instead of waiting for a new pick.
+        if(reacquire && f>0 && pending<0 && volume==0 && !release && level>gate)
+            pending=blocks-5;
         if(pending>=0) {
             // Start closing the previous voice one hop before replacement.
-            if(blocks-pending==4) releaseNote(hop);
+            if(blocks-pending==4 && f>0) releaseNote(hop);
             if(blocks-pending>=5 && f>0) {
+                reacquire=false;
                 voice=Voice{};
                 voice.clip=&bank[count%bank.size()];
                 ++count;
                 gain=0; release=0;
                 volume=std::min(1.f,std::sqrt(level*3.f));
+                consistent=0;
                 hz=f;
                 pending=-1;
-            } else if(blocks-pending>=12) pending=-1;
+            } else if(blocks-pending>=12) { pending=-1; reacquire=true; }
         } else if(f>0 && volume>0) {
-            hz+=.6f*(f-hz);
+            // Reject isolated period jumps from another ringing string.
+            if(std::abs(f-hz)<.09f*hz){
+                hz+=.6f*(f-hz);
+                consistent=0;
+            } else {
+                if(std::abs(candidate-f)>.055f*f) consistent=0;
+                candidate=f;
+                if(++consistent>=4){ hz=f; consistent=0; }
+            }
         }
         std::move(history.begin()+60,history.end(),history.begin());
     }
 
     float tick(float x) {
-        power+=x*x;
-        sub+=x;
+        float detect=mains.tick(x,vocoder.detector.quiet>=2);
+        power+=detect*detect;
+        sub+=detect;
         if(++phase%4==0) {
             history[299+phase/4]=sub*.25f;
             sub=0;
         }
-        if(useVocoder) vocoder.detector.push(x,gate);
+        vocoder.detector.push(detect,gate);
         if(phase==hop) { phase=0; analyze(); }
         if(useVocoder) return vocoder.tick(x);
         if(release>0){
@@ -247,22 +282,25 @@ void engine_set_vocoder(Engine* e,int enabled){
     // Set once before the first audio block (no mid-note mode changes).
     e->useVocoder=enabled!=0;
 }
+void engine_auto_gate(Engine* e,int enabled){e->automatic=enabled!=0;}
+float engine_threshold(const Engine* e){return e->gate;}
 int engine_frozen(const Engine* e){return e->vocoder.frozen;}
 int engine_sustaining(const Engine* e){
     return e->voice.clip && e->voice.tailMix>0;
 }
-void engine_gate(Engine* e, float gate) { e->gate=gate; }
+void engine_gate(Engine* e, float gate) { e->reference=gate; }
 void engine_rewind(Engine* e) {
     e->count=0;
     e->vocoder.stop();
     e->voice.clip=nullptr;
     e->volume=e->gain=0;
     e->pending=-1;
+    e->reacquire=false;
     e->release=e->missing=0;
 }
 Engine* engine_new(float gate) {
     auto* e=new Engine;
-    e->gate=gate;
+    e->reference=gate;
     return e;
 }
 void engine_free(Engine* e) { delete e; }

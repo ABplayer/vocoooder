@@ -39,8 +39,18 @@ struct Filters {
 struct Modulator {
     std::vector<Spectrum> frames;
     int hold=-1;
+    // Preserve high-frequency articulation without copying the sample's
+    // fundamental or looping the consonant during the held vowel.
+    std::vector<float> articulation;
     Modulator(const float* x,int n) {
         Filters analysis, select;
+        float low=0, low2=0;
+        for(int j=0;j<std::min(n,rate/6);j++){
+            low+=.18f*(x[j]-low);
+            float hi=x[j]-low;
+            low2+=.18f*(hi-low2);
+            articulation.push_back((hi-low2)*std::min(1.f,(rate/6-j)/2400.f));
+        }
         std::vector<float> power;
         float peak=0;
         Spectrum env{};
@@ -75,27 +85,76 @@ struct Modulator {
 // Only the detector sees the transient emphasis. Neither the recorded DI
 // nor the carrier has its sustain removed.
 struct PickDetector {
-    float prev=0, prev2=0, edgePower=0, slowEdge=0, slowLevel=0;
+    float prev=0, prev2=0, edgePower=0;
+    float slopePower=0;
+    float prevHigh=0, prevHigh2=0, burst=0, burstPeak=0;
+    // Complementary low, low-mid, presence and treble bands at 48 kHz.
+    float lp150=0, lp500=0, lp2k=0;
+    std::array<float,4> power{}, baseline{};
+    int refractory=0, sharp=0;
+    struct Energy { float level, slope, edge; };
+    std::array<Energy,9> window{};
+    int head=0;
     int cooldown=0, quiet=2;
     void push(float x,float gate){
         float high=x-2*prev+prev2;
+        float detail=high-2*prevHigh+prevHigh2;
+        prevHigh2=prevHigh; prevHigh=high;
+        if(std::abs(detail)>gate) ++sharp;
+        burst+=std::min(detail*detail,64.f*gate*gate);
+        lp150+=.01944f*(x-lp150);
+        lp500+=.06335f*(x-lp500);
+        lp2k+=.23033f*(x-lp2k);
+        float band[]={lp150,lp500-lp150,lp2k-lp500,x-lp2k};
+        for(int i=0;i<4;i++) power[i]+=band[i]*band[i];
+        slopePower+=(x-prev)*(x-prev);
         prev2=prev; prev=x;
-        // A single click is insufficient evidence for a second pick.
         edgePower+=std::min(high*high,16.f*gate*gate);
     }
     bool update(float rms,float gate){
-        // Square-root compression followed by fast/slow envelope contrast.
-        float level=std::sqrt(rms);
-        float edge=std::sqrt(std::sqrt(edgePower/hop));
-        edgePower=0;
-        bool attack=level>1.28f*slowLevel ||
-                    (edge>1.9f*slowEdge && edge>std::sqrt(gate*.45f));
-        bool pick=rms>gate && (quiet>=2 || attack) && !cooldown;
-        slowLevel+=.20f*(level-slowLevel);
-        slowEdge+=.16f*(edge-slowEdge);
-        quiet=rms<.65f*gate ? std::min(quiet+1,2) : 0;
+        // Compare a 15 ms attack with the preceding 30 ms. Shorter
+        // windows can repeatedly fire on half cycles of low guitar notes.
+        window[head]={rms*rms,slopePower/hop,edgePower/hop};
+        head=(head+1)%window.size();
+        slopePower=edgePower=0;
+        Energy recent{}, base{};
+        for(int i=0;i<9;i++){
+            const auto& w=window[(head+i)%9];
+            auto& out=i<6 ? base : recent;
+            out.level+=w.level; out.slope+=w.slope; out.edge+=w.edge;
+        }
+        bool attack=recent.level>1.4f*base.level ||
+                    recent.slope>1.85f*base.slope ||
+                    (recent.edge>5.f*base.edge && recent.edge>gate*gate*.25f);
+        // A weak isolated 50/60 Hz sinusoid is not a pick. Use slope
+        // and high-band evidence during startup before the hum model locks.
+        bool lowOnly=recent.slope<.000095f*recent.level && rms<.023f;
+        int rises=0;
+        for(int i=0;i<4;i++){
+            float level=power[i]/hop;
+            if(level>3.f*baseline[i] && level>gate*gate*.025f) ++rises;
+            baseline[i]+=.14f*(level-baseline[i]);
+            power[i]=0;
+        }
+        // Strong high-band pick noise can override the slower energy lock.
+        // Clip individual spikes and compare against the previous burst.
+        float detail=burst/hop;
+        bool crisp=sharp>=10 && detail>4.f*burstPeak && detail>gate*gate*2.f;
+        bool fast=crisp || (rises>=3 && recent.edge>8.f*base.edge && recent.edge>gate*gate*.25f);
+        burstPeak=std::max(detail,.60f*burstPeak);
+        // A clipped-off overlapping note can have a large derivative but
+        // falling energy. Do not advance on that isolated discontinuity.
+        if(sharp<10 && recent.level<.39f*base.level) fast=attack=false;
+        burst=0; sharp=0;
+        bool pick=!lowOnly && rms>gate &&
+                  (quiet>=2 || (attack && !cooldown) || (fast && !refractory));
+        quiet=(rms<gate*.40f || (lowOnly && quiet>=2)) ? std::min(quiet+1,2) : 0;
         if(cooldown) --cooldown;
-        if(pick) cooldown=9;
+        if(refractory) --refractory;
+        if(pick){
+            cooldown=(rms<.015f && !crisp)?19:15;
+            refractory=9;
+        }
         return pick;
     }
 };
@@ -104,7 +163,7 @@ struct Vocoder {
     PickDetector detector;
     Filters carrier;
     const Modulator* source=nullptr;
-    Spectrum gains{};
+    Spectrum gains{}, bandPower{};
     std::array<float,hop> delay{};
     int cursor=0, age=0;
     float previousBright=0, inputPower=0, outputPower=0, last=0, transition=0;
@@ -113,6 +172,7 @@ struct Vocoder {
         source=nullptr;
         frozen=false;
         gains.fill(0);
+        bandPower.fill(0);
         carrier.clear();
         last=transition=outputPower=previousBright=0;
     }
@@ -147,11 +207,19 @@ struct Vocoder {
         float sum=0;
         for(int k=0;k<bands;k++){
             gains[k]+=.008f*(target[k]-gains[k]);
-            sum+=carrier.f[k].step(carrierIn)*gains[k];
+            // Partially flatten the carrier so bass-heavy DIs leave room
+            // for the formants. A noise floor bounds gain in empty bands.
+            float band=carrier.f[k].step(carrierIn);
+            float& p=bandPower[k];
+            p+=(band*band-p)*.002f;
+            float clarity=(.065f+.004f*k)/std::sqrt(.003f+p);
+            sum+=band*gains[k]*clarity;
         }
         // Soft output compression. Never synthesize a carrier on silence.
         outputPower+=(sum*sum-outputPower)*(sum*sum>outputPower?.005f:.0004f);
         float y=.32f*sum/std::sqrt(.00036f+outputPower);
+        if(age<int(source->articulation.size()) && !frozen && !detector.quiet)
+            y+=1.5f*source->articulation[age];
         y=y/std::sqrt(1+y*y);
         if(age<96) y=transition+(y-transition)*(age/96.f);
         if(detector.quiet) y*=1.f-float(cursor)/hop;
