@@ -1,0 +1,29 @@
+// SPDX-License-Identifier: GPL-2.0-only
+#define STR_LITERAL(x) #x
+#define STR(x) STR_LITERAL(x)
+#ifdef VOCO_SAMPLER
+#define DESCRIPTION "Vocoooder Sampler"
+#else
+#define DESCRIPTION "Vocoooder Workbench"
+#endif
+1 VERSIONINFO
+FILEVERSION VOCO_NUMBERS
+PRODUCTVERSION VOCO_NUMBERS
+FILEOS 0x40004
+FILETYPE 0x1
+BEGIN
+    BLOCK "StringFileInfo"
+    BEGIN
+        BLOCK "040904b0"
+        BEGIN
+            VALUE "FileDescription", DESCRIPTION
+            VALUE "FileVersion", STR(VOCO_RELEASE)
+            VALUE "ProductName", "Vocoooder"
+            VALUE "ProductVersion", STR(VOCO_RELEASE)
+        END
+    END
+    BLOCK "VarFileInfo"
+    BEGIN
+        VALUE "Translation", 0x0409, 1200
+    END
+END

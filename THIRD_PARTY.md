@@ -7,11 +7,11 @@
 - [GuitarPedal](https://github.com/ABplayer/GuitarPedal) 提供了浏览器配置和离线切换的设计参考。[Daisy](https://docs.daisy.audio/hardware/) 是硬件选型参考。本仓库未复制这些项目的固件或 PCB 文件。
 - 演示信号由本项目脚本生成。外部音频及其生成的音色包须另行取得授权，本项目许可不授予第三方音频的使用权。
 
-## Fixed 03 的第三方代码
+## 单音采样器的第三方代码
 
 | 组件 | 用途和许可 | 仓库收录范围 |
 | --- | --- | --- |
-| [Bellows Embedded](https://github.com/virgilvox/bellows-embedded/tree/7045243a710e9df8175991737f193a9dfd2d7243) | MPM 音高检测与采样播放。MIT，Copyright (c) 2026 Moheeb Zara | 收录 5 个 C++ 头文件，仅修改采样器。见[逐文件说明](fixed/third_party/bellows/README.md)和[完整许可](fixed/third_party/bellows/LICENSE)。 |
+| [Bellows Embedded](https://github.com/virgilvox/bellows-embedded/tree/7045243a710e9df8175991737f193a9dfd2d7243) | MPM 音高检测与采样播放。MIT，Copyright (c) 2026 Moheeb Zara | 收录 5 个 C++ 头文件，仅修改采样器。见[逐文件说明](sampler/third_party/bellows/README.md)和[完整许可](sampler/third_party/bellows/LICENSE)。 |
 | [Rubber Band Library](https://breakfastquay.com/rubberband/license.html) 3.3.0 | GPL-2.0-or-later 或商业许可。预处理脚本通过 ctypes 调用本机的 R3 引擎进行离线变调、变速。 | 库由开发者单独安装。播放器运行时不链接此库。 |
 | [libDaisy](https://github.com/electro-smith/libDaisy/tree/d74d16d43e4b3079725552ea9bbabc0114292ce7) | Seed3 音频回调、初始化及构建支持。[MIT](https://github.com/electro-smith/libDaisy/blob/d74d16d43e4b3079725552ea9bbabc0114292ce7/LICENSE)，Copyright (c) 2019 Electrosmith | SDK、子模块和引导程序由开发者单独获取。 |
 | [miniaudio](desktop/miniaudio-license.txt) 0.11.22 | Windows 录音、监听和回放。选用 MIT-0，Copyright 2025 David Reid | 复用工作台的下载与校验步骤，仓库保留所选许可文本。 |

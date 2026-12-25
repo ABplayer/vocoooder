@@ -1,4 +1,6 @@
-vocoooder 2.5.1  |  Windows x64 便携测试版
+Vocoooder v2.6.0  |  Windows x64 实验工作台
+
+本说明适用于 Vocoooder.exe。单音采样器使用仓库内 sampler/README.md 的试弹与记录说明。
 
 按 BUILD.md 编译后，双击 Vocoooder.exe。无需安装 Python，也不需要联网。
 这是未签名的开发版本。请勿关闭系统安全防护。
@@ -61,7 +63,7 @@ metrics.csv 每行约 5 ms。time_s 为录音内时间，frames 为本块帧数�
 当前音节序列计数（点回到首字会置零），slot 是当前片号，input_hz 为估计值（0 表示未激活），
 mode 为 0 静音、2 纯效果。wet_percent、level_db、gate_db 记录当时设置。auto_gate 为 1 表示自动，effective_gate_dbfs 为检测门限。
 rescue_active 为 1 表示本块使用过自动续音兜底，0 表示未使用。
-process_us 为软件处理块耗时，排除声卡往返、文件写入和界面绘制。不要当作音符触发延迟。
+version 为程序版本号。process_us 为软件处理块耗时，排除声卡往返、文件写入和界面绘制。不要当作音符触发延迟。
 summary.csv 记录三轨总时长、峰值、RMS、接近满幅点数、触发数、最慢处理块和丢块。
 dropped_blocks 只统计本软件录音队列溢出，不覆盖驱动层故障。非零时建议重新录制。
 长时间拖动窗口、磁盘空间不足或设备拔出可能影响录音。完成后应确认三轨、报告均存在。

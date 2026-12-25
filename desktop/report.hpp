@@ -34,7 +34,7 @@ h1,h2{margin:0}h2{font-size:18px}article div,header{display:flex;justify-content
 strong{font-size:22px;display:block}svg{background:#0c1217;width:100%;height:92px;border-radius:8px;display:block;margin-top:12px}
 small,p,header{color:#afbecf}small{display:flex;justify-content:space-between}audio{width:100%;height:32px;margin-top:8px}
 em{color:#ffac8d;font-style:normal}a{color:#93efb3}header strong{color:white}
-</style><b>vocoooder　 /　 SESSION · WET ONLY</b><h1>录音测量报告</h1>
+</style><b>Vocoooder v)HTML"<<VOCO_VERSION<<R"HTML(　 /　 SESSION · WET ONLY</b><h1>录音测量报告</h1>
 )HTML";
         std::sort(timings.begin(),timings.end());
         double sec=frames/double(SR);
@@ -42,12 +42,12 @@ em{color:#ffac8d;font-style:normal}a{color:#93efb3}header strong{color:white}
             <<"</strong></div><div>处理耗时 P95<strong>"<<timings[(timings.size()-1)*95/100]
             <<" μs</strong></div><div>处理耗时峰值<strong>"<<timings.back()
             <<" μs</strong></div><div>队列丢块<strong>"<<dropped<<"</strong></div></header>";
-#ifndef VOCO_FIXED
+#ifndef VOCO_SAMPLER
         if(vocoder) html<<"<p><b>声码器 · 24 频带</b>　吉他载波，采样调制。Freeze 保持约 "
             <<freezeFrames/double(SR)<<" 秒，按 5 ms 块统计。详情见 metrics.csv 的 freeze_active 列。</p>";
         else html<<"<p><b>采样变调 · TD-PSOLA</b>　自动续音介入约 "<<rescueFrames/double(SR)<<" 秒，按 5 ms 块统计。正常的元音循环不计入。详情见 metrics.csv 的 rescue_active 列。</p>";
 #else
-        html<<"<p><b>Fixed 03 · Bellows MPM</b>　字头会在音高确认前先响。下图显示元音的播放目标音高。metrics.csv 中 head_wait_ms、vowel_wait_ms 分别为检测到拨弦后等待字头、元音的毫秒数，不含声卡延迟。</p>";
+        html<<"<p><b>单音采样器 · Bellows MPM</b>　字头会在音高确认前先响。下图显示元音的播放目标音高。metrics.csv 中 head_wait_ms、vowel_wait_ms 分别为检测到拨弦后等待字头、元音的毫秒数，不含声卡延迟。</p>";
 #endif
         if(dropped) html<<"<em>录音队列溢出，文件可能有缺口。</em>";
         html<<"<p>48 kHz · 24 bit · 单声道。三轨同步，使用相同的线性刻度。浅色外层为每列峰值，实色内层为同期均方根电平（RMS）。图形显示电平包络，无法用来判断单个周期的波形。试听前请调低音量。</p>";

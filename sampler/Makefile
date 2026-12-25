@@ -1,5 +1,6 @@
 # SPDX-License-Identifier: GPL-2.0-only
-TARGET = Vocoooder-Seed3-Fixed03
+include ../version.mk
+TARGET = Vocoooder-Seed3-$(VOCO_VERSION)
 LIBDAISY_DIR ?= ../../libDaisy
 APP_TYPE = BOOT_QSPI
 CPP_STANDARD = -std=gnu++17

@@ -25,7 +25,7 @@ struct Block {
     int n=0, note=0, mode=0, gate=0, mix=0, gain=0;
     float hz=0, us=0, threshold=0;
     bool automatic=true;
-#ifdef VOCO_FIXED
+#ifdef VOCO_SAMPLER
     int picks=0,heads=0,headMs=-1,vowelMs=-1,carried=0;
 #endif
     uint64_t start=0;
@@ -94,7 +94,7 @@ struct Studio {
             for(int i=0;i<count;++i) b.data[0][b.n+i]=input?input[i*stride]:0.f;
             b.note=engine_process(engine.get(),b.data[0]+b.n,b.data[1]+b.n,count,&b.hz);
             b.threshold=engine_threshold(engine.get());
-#ifdef VOCO_FIXED
+#ifdef VOCO_SAMPLER
             engine_timing(engine.get(),&b.picks,&b.heads,&b.headMs,&b.vowelMs,&b.carried);
 #endif
             b.frozen|=engine_frozen(engine.get())!=0;
@@ -155,10 +155,10 @@ struct Take {
         csv<<"time_s,frames,sequence_count,slot,input_hz,mode,wet_percent,level_db,gate_db,process_us,rescue_active,algorithm,freeze_active,auto_gate,effective_gate_dbfs";
         for(auto key:{"dry","wet","out"})
             csv<<","<<key<<"_peak_dbfs,"<<key<<"_rms_dbfs,"<<key<<"_clip_samples";
-#ifdef VOCO_FIXED
+#ifdef VOCO_SAMPLER
         csv<<",pick_count,head_count,head_wait_ms,vowel_wait_ms,carried_count";
 #endif
-        csv<<"\n";
+        csv<<",version\n";
         active=good();
         return active;
     }
@@ -167,8 +167,8 @@ struct Take {
         report.sample(s,b);
         csv<<std::setprecision(10)<<frames/double(SR)<<','<<b.n<<','<<b.note<<','<<(b.note?(b.note-1)%slotCount+1:0)
            <<','<<b.hz<<','<<b.mode<<','<<b.mix<<','<<b.gain<<','<<b.gate<<','<<b.us<<','<<b.rescue<<','
-#ifdef VOCO_FIXED
-           <<"fixed03"
+#ifdef VOCO_SAMPLER
+           <<"sampler"
 #else
            <<(b.vocoder?"vocoder":"psola")
 #endif
@@ -185,10 +185,10 @@ struct Take {
             clips[c]+=s.clips[c];
             csv<<','<<db(s.peak[c])<<','<<db(s.rms[c])<<','<<s.clips[c];
         }
-#ifdef VOCO_FIXED
+#ifdef VOCO_SAMPLER
         csv<<','<<b.picks<<','<<b.heads<<','<<b.headMs<<','<<b.vowelMs<<','<<b.carried;
 #endif
-        csv<<'\n';
+        csv<<','<<VOCO_VERSION<<'\n';
         maxUs=std::max(maxUs,b.us);
         triggers+=std::max(0,b.note-previous);
         previous=b.note;

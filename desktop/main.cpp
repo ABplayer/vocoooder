@@ -33,7 +33,7 @@ wstring fromUTF8(const char* s){
 }
 HWND win, combos[4];
 fs::path baseDir;
-#ifndef VOCO_FIXED
+#ifndef VOCO_SAMPLER
 wstring message=L"先在 03 区选算法，再连接声卡。切换前需断开，默认使用声码器。可点「演示录制」试听。";
 #else
 wstring message=L"固定 16 片，字头先行。连接声卡后点「纯效果」，请关闭声卡直通。";
@@ -91,7 +91,7 @@ struct Resource {
 };
 vector<uint8_t> pack;
 int slotCount=16;
-#ifndef VOCO_FIXED
+#ifndef VOCO_SAMPLER
 bool loadPack(const fs::path& path){
     ifstream f(path,ios::binary|ios::ate);
     auto len=f.tellg();
@@ -123,7 +123,7 @@ void choosePack(){
 #endif
 void prepare(){
     studio=make_unique<Studio>();
-#ifndef VOCO_FIXED
+#ifndef VOCO_SAMPLER
     if(!pack.empty()){
         vcb::Bank view;
         if(!vcb::parse(pack.data(),pack.size(),view)) throw runtime_error("Invalid pack");
@@ -263,7 +263,7 @@ bool openDevice(bool replay){
     }
     cfg.sampleRate=SR;
     cfg.periodSizeInFrames=128u<<choice(3);
-#ifdef VOCO_FIXED
+#ifdef VOCO_SAMPLER
     // Process the actual device callback size. Player accepts partial hops.
     if(!replay) cfg.noFixedSizedCallback=MA_TRUE;
 #endif
@@ -427,17 +427,17 @@ void paint(){
     int heights[]={12,24,38,19,29,12};
     for(int i=0;i<6;i++) box(26+7*i,42-heights[i]/2,4,heights[i],green,2);
     text(81,18,190,44,L"vocoooder",fg,30,700);
-#ifndef VOCO_FIXED
-    text(265,25,210,32,L"吉他采样工作台    /    2.5.1",muted,15);
+#ifndef VOCO_SAMPLER
+    text(265,25,210,32,L"实验工作台  /  v" VOCO_VERSION,muted,15);
 #else
-    text(265,25,210,32,L"吉他采样工作台    /    F03",muted,15);
+    text(265,25,210,32,L"单音采样器  /  v" VOCO_VERSION,muted,15);
 #endif
     text(480,25,230,32,sim?L"模拟输入  ·  48 kHz":playing?L"回放  "+durationText(played.load()):
          live?(ctx.backend==ma_backend_wasapi?L"WASAPI  ·  48 kHz":L"WinMM  ·  48 kHz"):L"声卡未连接",live||sim?green:muted,15,600,DT_RIGHT);
-#ifndef VOCO_FIXED
+#ifndef VOCO_SAMPLER
     button(1,736,23,148,38,L"演示录制  ·  8 s",!sim&&!live&&!playing);
 #else
-    text(736,23,148,38,L"SEED3  /  03",green,15,600,DT_RIGHT);
+    text(736,23,148,38,L"DAISY SEED3",green,15,600,DT_RIGHT);
 #endif
     button(2,898,23,158,38,L"操作指南",!sim&&!live);
     box(24,86,316,310,panel);
@@ -460,7 +460,7 @@ void paint(){
     param(24,599,L"监听音量",to_wstring(volumeDB)+L" dB");
     box(358,86,698,568,panel);
     text(382,99,157,30,L"03    实时信号",fg,19,700);
-#ifndef VOCO_FIXED
+#ifndef VOCO_SAMPLER
     if(!live && !sim && !playing){
         button(40,538,99,117,30,L"声码器",true,useVocoder?green:raised);
         button(41,663,99,117,30,L"采样变调",true,useVocoder?raised:green);
@@ -503,7 +503,7 @@ void paint(){
 }
 void guide(){
     MessageBoxW(win,
-#ifndef VOCO_FIXED
+#ifndef VOCO_SAMPLER
         L"连接前在 03 区选算法。声码器用吉他做载波，采样尾部自动 Freeze；采样变调沿用上一版。\n"
 #else
         L"固定音色版。单音逐次拨弦，推弦改变当前音高，消音结束采样。\n"
@@ -516,7 +516,7 @@ void guide(){
         L"③ 点「开始录音」，演奏后点「停止并保存」。静音时也录干声和纯效果。\n"
         L"④ 点击下方按钮分别回放最近一条录音，回放会断开输入。打开录音目录查看 report.html、WAV、"
         L"metrics.csv 和 summary.csv。单次最长 60 分钟，每分钟约 27 MB。\n\n"
-#ifndef VOCO_FIXED
+#ifndef VOCO_SAMPLER
         L"未连接声卡时可点「演示录制」。该模式静默录制模拟信号，不采集麦克风。\n"
 #endif
         L"处理耗时不包含声卡延迟。若有爆音，停止并断开后试用更大缓冲。",
@@ -539,7 +539,7 @@ void chooseDir(){
     } else message=L"无法打开目录选择器。";
 }
 void action(int id){
-#ifndef VOCO_FIXED
+#ifndef VOCO_SAMPLER
     if(!live&&!playing&&!sim){
         if(id==42) choosePack();
         if(id==43){pack.clear(); slotCount=16; note=0; message=L"已恢复内置合成音色。";}
@@ -594,7 +594,7 @@ LRESULT CALLBACK proc(HWND hwnd,UINT msg,WPARAM wp,LPARAM lp){
         addOption(2,L"1   /   左"); addOption(2,L"2   /   右");
         for(auto s:{L"128 帧",L"256 帧",L"512 帧",L"1024 帧"}) addOption(3,s);
         SendMessageW(combos[2],CB_SETCURSEL,0,0);
-#ifdef VOCO_FIXED
+#ifdef VOCO_SAMPLER
         SendMessageW(combos[3],CB_SETCURSEL,0,0);
 #else
         SendMessageW(combos[3],CB_SETCURSEL,1,0);
@@ -638,7 +638,7 @@ LRESULT CALLBACK proc(HWND hwnd,UINT msg,WPARAM wp,LPARAM lp){
 }
 int WINAPI wWinMain(HINSTANCE inst,HINSTANCE,LPWSTR args,int show){
     SetProcessDPIAware();
-#ifndef VOCO_FIXED
+#ifndef VOCO_SAMPLER
     Resource data(102);
     while(data.left) demo.push_back(data.read<int16_t>()/32768.f);
     if(wstring(args)==L"--pack-test"){ if(!loadPack(L"test.vcb")) return 2; args=const_cast<LPWSTR>(L"--vocoder-test"); }
@@ -651,7 +651,7 @@ int WINAPI wWinMain(HINSTANCE inst,HINSTANCE,LPWSTR args,int show){
         return take && take->good() && fs::exists(take->folder/"report.html") && take->frames==demo.size() && take->triggers==16 ? 0 : 1;
     }
 #else
-    if(wstring(args)==L"--fixed-test"){
+    if(wstring(args)==L"--sampler-test" || wstring(args)==L"--fixed-test"){
         ifstream test("test.f32",ios::binary);
         float x;
         while(test.read(reinterpret_cast<char*>(&x),sizeof x)) demo.push_back(x);
@@ -678,7 +678,7 @@ int WINAPI wWinMain(HINSTANCE inst,HINSTANCE,LPWSTR args,int show){
     RECT rc{0,0,int(W*scale),int(H*scale)};
     AdjustWindowRect(&rc,style,FALSE);
     int w=rc.right-rc.left,h=rc.bottom-rc.top;
-    if(!CreateWindowW(wc.lpszClassName,L"vocoooder  ·  吉他采样工作台",style,
+    if(!CreateWindowW(wc.lpszClassName,L"Vocoooder v" VOCO_VERSION,style,
         (area.left+area.right-w)/2,(area.top+area.bottom-h)/2,w,h,nullptr,nullptr,inst,nullptr)) return 1;
     ShowWindow(win,show);
     MSG msg;

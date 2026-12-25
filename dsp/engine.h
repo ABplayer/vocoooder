@@ -11,7 +11,7 @@ void engine_auto_gate(Engine*, int enabled);
 float engine_threshold(const Engine*);
 void engine_gate(Engine*, float);
 void engine_rewind(Engine*);
-#ifdef VOCO_FIXED
+#ifdef VOCO_SAMPLER
 void engine_timing(const Engine*,int* picks,int* heads,int* headMs,int* vowelMs,int* carried);
 #endif
 int engine_process(Engine*,const float*,float*,int,float*);

@@ -20,6 +20,12 @@ vocoooder.html
 node_modules/
 private/
 
+/sampler/build/
+/sampler/bank.cpp
+/sampler/trace.csv
+/sampler/test
+/sampler/private/
+# Keep older builds and their audio data untracked after upgrading.
 /fixed/build/
 # Private sample archives, generated banks and local test captures
 *.7z

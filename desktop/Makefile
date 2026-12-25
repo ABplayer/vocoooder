@@ -1,3 +1,5 @@
+.DEFAULT_GOAL := all
+include version.mk
 CROSS ?= x86_64-w64-mingw32-
 CC = $(CROSS)gcc
 CXX = $(CROSS)g++
@@ -21,5 +23,5 @@ build/fixtures/bank.json build/fixtures/pluck.wav &: fixtures.py | build
 build/assets.o: assets.rc force-assets assets.py $(BANK)/bank.json $(DEMO) | build
 	python assets.py "$(BANK)" "$(DEMO)"
 	$(CROSS)windres --preprocessor=$(CC) --preprocessor-arg=-E --preprocessor-arg=-xc $< $@
-build/Vocoooder.exe: main.cpp ../dsp/bank.hpp studio.hpp report.hpp audio.h ../dsp/engine.h ../dsp/input.h ../dsp/sustain.h ../dsp/vocoder.h ../dsp/engine.cpp build/backend.o build/assets.o
-	$(CXX) $(CPPFLAGS) -std=c++17 -Wall -Wextra -O3 -static -s -municode -mwindows main.cpp ../dsp/engine.cpp build/backend.o build/assets.o -o $@ -lgdi32 -lcomctl32 -lshell32 -lole32 -luuid -lcomdlg32
+build/Vocoooder.exe: $(VERSION_OBJ) main.cpp ../dsp/bank.hpp studio.hpp report.hpp audio.h ../dsp/engine.h ../dsp/input.h ../dsp/sustain.h ../dsp/vocoder.h ../dsp/engine.cpp build/backend.o build/assets.o
+	$(CXX) $(VERSION_FLAGS) $(CPPFLAGS) -std=c++17 -Wall -Wextra -O3 -static -s -municode -mwindows main.cpp ../dsp/engine.cpp build/backend.o build/assets.o $(VERSION_OBJ) -o $@ -lgdi32 -lcomctl32 -lshell32 -lole32 -luuid -lcomdlg32
