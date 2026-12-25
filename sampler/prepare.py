@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: GPL-2.0-only
-"""Build the local Fixed bank. See THIRD_PARTY.md for dependency licenses."""
+"""Build the local sampler bank. See THIRD_PARTY.md for dependency licenses."""
 import argparse
 import ctypes as c
 import json

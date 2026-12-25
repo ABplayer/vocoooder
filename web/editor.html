@@ -13,7 +13,7 @@ h2{font-size:17px;margin:0 0 15px}p{margin:10px 0 0}input[type=number]{width:94p
 #msg{color:#ffce88;min-height:24px;overflow-wrap:anywhere}#title{flex:1;min-width:160px;overflow-wrap:anywhere}
 progress{width:100%;accent-color:#91eeb6;margin:12px 0} @media(max-width:850px){.grid{display:block}main{padding:12px}section{padding:14px}}
 </style>
-<main><header><strong><b>▥</b> vocoooder　<small>音源编辑器　/　01</small></strong><small>本地处理　·　48 kHz　/　16 bit　/　MONO</small></header>
+<main><header><strong><b>▥</b> vocoooder　<small>音源编辑器　/　VCB1</small></strong><small>本地处理　·　48 kHz　/　16 bit　/　MONO</small></header>
 <section>
 <div class="row"><button class="primary" id="openFile">打开 WAV</button><input hidden type="file" accept=".wav" id="file"><button id="demo">载入合成示例</button><span id="title">选择一段人声或其他音源</span><button id="original">▶ 原音</button><button id="stop">■ 停止</button></div>
 <canvas id="wave"></canvas>
@@ -31,7 +31,7 @@ progress{width:100%;accent-color:#91eeb6;margin:12px 0} @media(max-width:850px){
 <p>试听和导出使用相同处理。这里听的是人声切片，吉他合成效果请在工作台中听。</p></section>
 <section><h2>02　音色包　<output id="size"></output></h2>
 <progress id="meter" max="1835008" value="0"></progress>
-<div class="row"><button id="save" class="primary">下载 .vcb</button><small>工作台 2.3 → 导入音色</small></div>
+<div class="row"><button id="save" class="primary">下载 .vcb</button><small>实验工作台 → 导入音色</small></div>
 <p>可选 · 写入已挂载的存储卡或设备目录</p>
 <div class="row"><select id="slot" aria-label="目标槽位"></select><button id="write">选择目录并写入…</button></div>
 <p>仅保存文件，需兼容固件才能在板上播放。关闭页面会丢失编辑进度。</p></section></div></main>
