@@ -1,3 +1,6 @@
 numpy==2.3.5
 scipy==1.17.0
 miniaudio==1.61
+# pyworld 0.3.5 imports pkg_resources while loading the offline bank builder.
+setuptools==80.10.2
+pyworld==0.3.5

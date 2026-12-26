@@ -27,3 +27,7 @@ seed3: sampler/build/bank.cpp
 
 workbench:
 	$(MAKE) -C desktop
+
+.PHONY: slice-test
+slice-test:
+	$(MAKE) -C sampler -f slice-test.mk check

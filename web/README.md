@@ -2,7 +2,7 @@
 
 [项目首页](../README.md) · [实验工作台](../desktop/BUILD.md#实验工作台) · [设备开发路线](../STATUS.md)
 
-本页生成的 VCB1 文件供 Windows 实验工作台使用。主线采样器与 Seed3 使用构建时预制的四音区音色。需要在主线使用自己的 WAV 时，请按[主线音色说明](../sampler/README.md#使用自己的音色)处理。
+本页生成的 VCB1 文件供 Windows 实验工作台使用。Windows 主线可以[直接导入 WAV 并保存 VCS 工程](../sampler/WAV.md)。Seed3 当前使用构建时预制的四音区音色。两种文件均不能直接刷入开发板。
 
 ## 先在电脑上试弹
 

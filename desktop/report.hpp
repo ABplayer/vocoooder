@@ -34,7 +34,7 @@ h1,h2{margin:0}h2{font-size:18px}article div,header{display:flex;justify-content
 strong{font-size:22px;display:block}svg{background:#0c1217;width:100%;height:92px;border-radius:8px;display:block;margin-top:12px}
 small,p,header{color:#afbecf}small{display:flex;justify-content:space-between}audio{width:100%;height:32px;margin-top:8px}
 em{color:#ffac8d;font-style:normal}a{color:#93efb3}header strong{color:white}
-</style><b>Vocoooder v)HTML"<<VOCO_VERSION<<R"HTML(　 /　 SESSION · WET ONLY</b><h1>录音测量报告</h1>
+</style><b>Vocoooder )HTML"<<VOCO_VERSION<<R"HTML(　 /　 SESSION · WET ONLY</b><h1>录音测量报告</h1>
 )HTML";
         std::sort(timings.begin(),timings.end());
         double sec=frames/double(SR);

@@ -5,8 +5,9 @@ import ctypes as c
 import json
 import pathlib as p
 import numpy as np
+import pyworld as pw
 from scipy import signal
-from scipy.ndimage import maximum_filter1d, gaussian_filter1d
+from scipy.ndimage import maximum_filter1d, gaussian_filter1d, gaussian_filter
 from scipy.io.wavfile import read
 rb=c.CDLL('librubberband.so.2')
 rb.rubberband_new.restype=c.c_void_p
@@ -82,65 +83,128 @@ def onset(x,profile):
     head*=smoothstep(np.arange(len(head))/52)*smoothstep((len(head)-1-np.arange(len(head)))/960)
     return np.clip(head,-.48,.48)
 
-def sustain(y, hz, speech):
-    # For the sustained vowel, favour voiced
-    # midrange and suppress the fixed high-frequency buzz of stretched sibilants.
-    attack=signal.sosfiltfilt(signal.butter(2,6700,fs=SR,output='sos'),y)
-    attack=signal.sosfiltfilt(signal.butter(2,55,fs=SR,btype='high',output='sos'),attack)
-    cutoff=np.interp(hz,[98,196,392,784],[2450,3000,3650,4200])
-    voiced=signal.sosfiltfilt(signal.butter(2,cutoff,fs=SR,output='sos'),attack)
-    voiced+=.60*signal.sosfiltfilt(signal.butter(1,550,fs=SR,output='sos'),voiced)
-    p=SR/hz
-    # Compare adjacent cycles. A high-energy loop boundary alone can pick a
-    # consonant, or an unvoiced tail, and repeat it indefinitely.
-    starts=np.arange(int(2.6*p)+2,len(y)-int(2.6*p)-2,24)
-    grid=np.arange(len(y))
-    offsets=np.arange(-2,2.001,1/p)
-    windows=np.interp(starts[:,None]+p*offsets,grid,voiced)
-    lags=np.interp(starts[:,None]+p*(offsets[:len(offsets)//2]+1),grid,voiced)
-    left=windows[:,:lags.shape[1]]
-    corr=2*np.mean(left*lags,axis=1)/(rms(left)**2+rms(lags)**2)
-    volume=rms(windows)
-    merit=corr+.24*volume/volume.max()+.08*starts/len(y)
-    anchor=starts[np.argmax(merit)]
-    # Stack neighbouring cycles of the actual vowel. Vary the weights slowly
-    # across a many-period loop so that a single frozen period isn't repeated.
-    turns=max(12,round(.195*hz))
-    length=round(turns*p)
-    period=length/turns
-    # Keep the whole articulation, even if the most stable vowel for
-    # the loop occurs early. Stop before trailing near-silence.
-    env=gaussian_filter1d(speech*speech,192)**.5
-    last=np.flatnonzero(env>.18*np.max(env))[-1]+1
-    end_attack=min(len(speech),18240,max(3840,last))
-    overlap=min(round(end_attack*.43),4080)
-    start=end_attack
-    t=(np.arange(start+length+4)-start)/period
-    phase=t-np.floor(t)
-    cycles=phase[:,None]+np.arange(-3,3)
-    drift=.80*np.sin(2*np.pi*t/turns)
-    weight=np.maximum(0,1-((cycles-drift[:,None])/2.1)**2)**2
-    pieces=np.interp(anchor+cycles*p,grid,voiced)
-    body=np.sum(weight*pieces,axis=1)/weight.sum(axis=1)
-    body-=np.mean(body[start:start+length])
-    # Slow changes in the blend can make a loop throb. Partially even its
-    # power across adjacent periods, with a circular window at the seam.
-    loop=body[start:start+length]
-    energy=gaussian_filter1d(loop*loop,sigma=.625*period,mode='wrap')
-    adjust=np.clip((np.mean(energy)/np.maximum(energy,1e-12))**.32,.84,1.18)
-    body*=adjust[(np.arange(len(body))-start)%length]
-    # Align the extended attack with the original sustain loop.
-    attack=speech
-    if end_attack!=anchor:
-        i=np.arange(start-overlap,start)
-        shifts=np.arange(-round(period/2),round(period/2)+1)
-        choices=body[start+(i[:,None]-start+shifts)%length]
-        shift=shifts[np.argmax(attack[i]@choices)]
-        body=body[start+(np.arange(len(body))-start+shift)%length]
-    dry=attack[:start].copy()
-    dry*=.168/max(.00001,rms(dry))
-    body*=.150/max(.00001,rms(body[start:start+length]))
-    # Crossfade once. Start and end have identical phase, including guard
+# WORLD uses 5 ms frames. Leave 25 ms on both sides of the vowel plus
+# 10 ms of margin. The anchor is shared by all four pitch layers.
+HOP = SR // 200
+MARGIN = 7 * HOP
+FFT_SIZE = 2048
+
+
+def vowel_center(source, root, duration, vowel_ms=None):
+    """Select a voiced patch, or use a point marked before time stretching."""
+    limit = min(len(source) - MARGIN, round(.304 * SR))
+    if limit < MARGIN:
+        raise ValueError("Vowel source must contain at least 70 ms of audio")
+    if vowel_ms is not None:
+        position = float(vowel_ms) * duration * SR / 1000
+        if not MARGIN <= position <= limit:
+            raise ValueError("vowel_ms falls outside the usable vowel region")
+        index = round(position)
+        if rms(source[index - 840:index + 840]) < 1e-6:
+            raise ValueError("vowel_ms is in silence")
+        return index
+
+    centers = np.arange(MARGIN, limit + 1, HOP // 2)
+    indices = centers[:, None] + np.arange(-840, 840)
+    left = source[indices]
+    right = np.interp(indices + SR / root, np.arange(len(source)), source)
+    energy = (left**2 + right**2).mean(axis=1)
+    if not np.isfinite(energy).all() or energy.max() < 1e-12:
+        raise ValueError("No audible vowel found. Trim leading silence or check the slice.")
+    periodicity = 2 * (left * right).mean(axis=1) / (energy + 1e-12)
+    level = np.sqrt(energy / energy.max())
+    last = centers[np.flatnonzero(level >= .24)[-1]]
+    # Avoid the initial transient, trailing silence and weak periodic noise.
+    score = .45 * periodicity + .62 * np.minimum(level, .88) - .5 * abs(centers / last - .63)
+    score[level < .18] = -np.inf
+    return centers[np.argmax(score)]
+
+
+def vowel_loop(attack, source, hz, root, center, length):
+    """Resynthesize one seamless loop from this syllable's own vowel."""
+    times = (center + np.arange(-5, 6) * HOP) / SR
+    # This FFT size can resolve about three periods at 71 Hz. Keep the
+    # analysis window valid even for very low metadata roots. The playback
+    # pitch and transposition still use the actual layer and source roots.
+    analysis_floor = 3 * SR / (FFT_SIZE - 3) + 1
+    original_pitch = np.full(len(times), max(analysis_floor, float(root)))
+    power = pw.cheaptrick(source, original_pitch, times, SR, fft_size=FFT_SIZE)
+    noise = pw.d4c(source, original_pitch, times, SR, fft_size=FFT_SIZE, threshold=0.)
+    freq = np.linspace(0, SR / 2, power.shape[1])
+    # Allow a modest change in vocal tract colour for large transpositions.
+    # Moving all formants by the pitch ratio makes low vowels indistinct.
+    scale = np.clip((hz / root)**.105, .855, 1.04)
+
+    def warp(frames):
+        return np.array([np.interp(freq / scale, freq, row) for row in frames])
+
+    spectrum = warp(gaussian_filter1d(np.log(power + 1e-12), 2, axis=0))
+    broad = gaussian_filter1d(spectrum, 340 / (SR / FFT_SIZE), axis=1)
+    spectrum += .22 * np.clip(spectrum - broad, -2, 1.6)
+
+    # Match the colour of the actual pitched attack without inheriting its
+    # instantaneous pitch errors. Interpolate spectral envelopes in log power.
+    local_times = np.clip(times, .025, len(attack) / SR - .025)
+    pitched = pw.cheaptrick(attack, np.full(len(times), float(hz)),
+                            local_times, SR, fft_size=FFT_SIZE)
+    spectrum = .76 * spectrum + .24 * gaussian_filter(np.log(pitched + 1e-12), [2, 7])
+
+    # Keep some air in the vowel while avoiding sustained consonant hiss.
+    bands = [0, 800, 1400, 2400, 3700, 5000]
+    lower = np.interp(freq, bands, [.03, .18, .28, .44, .62, .85])
+    upper = np.interp(freq, bands, [.10, .32, .41, .57, .72, .98])
+    noise = np.clip(warp(gaussian_filter1d(noise, 2, axis=0)), lower, upper)
+    tilt = np.interp(freq, [0, 500, 1800, 3200, 4500, 6000, 10000],
+                     [1.25, 1.16, .95, .8, .5, .21, .025])
+    spectrum += np.log(tilt**2)
+    spectrum -= np.log(np.exp(spectrum).sum(axis=1, keepdims=True))
+    if not np.all(np.isfinite(spectrum)) or not np.all(np.isfinite(noise)):
+        raise ValueError("Invalid WORLD analysis. Check the source vowel and root_hz.")
+
+    # Traverse adjacent frames smoothly, never replaying the consonant.
+    # Warm up WORLD before the loop and render past the wrap for the splice.
+    warmup = 16
+    phase = (np.arange(round(length / HOP) + 36) - warmup) * HOP / length
+    angle = 2 * np.pi * phase
+    pos = 5 + 2.5 * np.sin(angle)
+
+    def stretch(frames):
+        i = pos.astype(int)
+        return frames[i] + (frames[i + 1] - frames[i]) * (pos - i)[:, None]
+
+    # Slight periodic pitch variation with zero mean over the full loop.
+    pitch = hz * (1 + .003*np.sin(angle) + .0015*np.sin(3*angle) + .001*np.sin(7*angle))
+    y = pw.synthesize(pitch, np.exp(stretch(spectrum)), stretch(noise), SR)
+    y = y[warmup * HOP:]
+    n = 6 * HOP
+    fade = smoothstep(np.arange(n) / n)
+    y[:n] = y[:n] * fade + y[length:length + n] * (1 - fade)
+    return y[:length]
+
+
+def sustain(attack, hz, source, root, center):
+    turns = round(.267 * hz)
+    length = round(turns * SR / hz)
+    period = length / turns
+    env = gaussian_filter1d(attack**2, 480)**.5
+    last = np.flatnonzero(env > .18 * np.max(env))[-1] + 1
+    # Keep the articulation and enter the loop before the slice decays.
+    start = min(len(attack), max(3840, min(last, center + round(.038 * SR))))
+    overlap = min(round(start * .45), 3456)
+    loop = vowel_loop(attack, source, hz, root, center, length)
+    energy = gaussian_filter1d(loop * loop, sigma=.9 * period, mode='wrap')
+    loop *= np.clip((np.mean(energy) / np.maximum(energy, 1e-16))**.34, .78, 1.24)
+    loop *= .141 / rms(loop)
+
+    # Choose the phase with the best correlation over the one-time splice.
+    dry = attack[:start].copy()
+    dry *= .168 / max(.00001, rms(dry))
+    i = np.arange(start - overlap, start)
+    shifts = np.arange(-round(period / 2), round(period / 2) + 1)
+    choices = loop[(i[:, None] - start + shifts) % length]
+    offset = shifts[np.argmax(dry[i] @ choices)]
+    body = loop[(np.arange(start + length + 4) - start + offset) % length]
+    # Crossfade once. Start and end share loop phase, including guard
     # samples used by Bellows' cubic interpolator.
     fade=smoothstep((np.arange(start)-start+overlap)/(overlap-1))
     body[:start]=(body[:start]*fade+dry*(1-fade))/np.sqrt(fade**2+(1-fade)**2)
@@ -178,51 +242,52 @@ def prepare(src,originals=None,reverse=False):
     if len(meta)!=16:
         raise ValueError("Expected exactly 16 slices in bank.json")
     items=[]
+    pad = 4800
     for i,info in enumerate(meta,1):
         x,raw=source_clip(src,originals,i,info)
         root=float(info["root_hz"])
         if not np.isfinite(root) or root<=0:
-            raise ValueError(f"Invalid root_hz for slice {i}")
+            raise ValueError(f"Invalid root_hz for slice {i}. Expected a positive frequency.")
         profile=info.get("articulation","natural")
         if profile not in ("natural","nasal","sibilant"):
             raise ValueError(f"Unknown articulation for slice {i}")
-        items.append((x,raw,root,profile))
+        # Prepare the same unpitched vowel only once for the four layers.
+        duration = min(1.6, max(1., .205 * SR / len(x)))
+        speech = raw.astype('f')
+        if duration > 1:
+            off = round(pad * duration)
+            speech = shift(np.pad(speech, pad), 1., True, duration)[off:off+round(len(raw)*duration)]
+            # The stretched pitch layers include the trailing fade into padding.
+            speech = speech[:round(len(x)*duration) + off]
+        else:
+            speech = speech[:len(x)]
+        center = vowel_center(speech.astype(float), root, duration, info.get("vowel_ms"))
+        items.append((x, raw, root, profile, duration, speech, center))
     if reverse:
         items.reverse()  # Reverse slot order only, never reverse an audio buffer.
     samples=[np.round(onset(raw,profile)*32767).astype(np.int16)
-             for _,raw,_,profile in items]
+             for _,raw,_,profile,*_ in items]
     regions=[]
     pos=sum(map(len,samples))
     for key in [43,55,67,79]:
         layer=[]
-        for x,raw,root,profile in items:
-            pad=4800
-            ratio=440*2**((key-69)/12)/root
-            padded=np.pad(x,pad)
-            y=shift(padded,ratio)[pad:pad+len(x)]
-            formant=y.copy()
-            # With full formant preservation a deep downward shift can leave
-            # almost all the power in high partials. Blend the same recording
-            # shifted without formant compensation, matched for level.
-            blend=np.clip(.30*np.log2(1/ratio),0,.55)
-            if blend>0:
-                low=shift(padded,ratio,False)[pad:pad+len(x)]
-                y=y*(1-blend)+low*(blend*rms(y)/rms(low))
-            assert len(x)==len(y) and np.isfinite(y).all() and max(abs(y))>.0001
-            hz=440*2**((key-69)/12)
-            # Lengthen existing short syllables offline. Time stretching is
-            # confined to their natural attack; note release remains immediate.
-            duration=min(1.6,max(1.,.205*SR/len(x)))
-            speech=raw.astype('f')
-            if duration>1:
-                off=round(pad*duration)
-                speech=shift(np.pad(speech,pad),1.,True,duration)[off:off+round(len(raw)*duration)]
-                full=shift(padded,ratio,True,duration)[off:off+len(speech)]
+        hz = 440 * 2**((key - 69) / 12)
+        for x, _, root, profile, duration, speech, center in items:
+            padded = np.pad(x, pad)
+            ratio = hz / root
+            if duration > 1:
+                off = round(pad * duration)
+                full = shift(padded, ratio, True, duration)[off:off+len(speech)]
             else:
-                full=.80*formant+.20*y
-            n=min(len(speech),len(full))
-            attack=articulation(speech[:n],full[:n],profile)
-            y,start,end=sustain(y.astype(float),hz,attack)
+                full = shift(padded, ratio)[pad:pad+len(x)]
+                blend = np.clip(.30*np.log2(1/ratio), 0, .55)
+                if blend > 0:
+                    low = shift(padded, ratio, False)[pad:pad+len(x)]
+                    mix = full*(1-blend) + low*(blend*rms(full)/rms(low))
+                    full = .80*full + .20*mix
+            n = min(len(speech), len(full))
+            attack = articulation(speech[:n], full[:n], profile)
+            y, start, end = sustain(attack, hz, speech[:n].astype(float), root, center)
             gain=np.max(np.abs(y))/.88
             assert 0<gain<1.0 and np.isfinite(y).all()
             y/=gain

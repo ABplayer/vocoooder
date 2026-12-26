@@ -1,4 +1,4 @@
-Vocoooder v2.6.0  |  Windows x64 实验工作台
+Vocoooder beta2.7.0  |  Windows x64 实验工作台
 
 本说明适用于 Vocoooder.exe。单音采样器使用仓库内 sampler/README.md 的试弹与记录说明。
 
