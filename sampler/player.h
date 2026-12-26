@@ -21,7 +21,7 @@ struct Player {
     int pickCount=0, headStarts=0, headDelay=-1, vowelDelay=-1;
     int overlap=0, unsupported=0, carried=0;
     void beginHead(){
-        headSlot=count%16;
+        headSlot=count%slots;
         headPos=headFade=0;
         headDelay=(pending-1)*5;
         ++headStarts;
@@ -33,15 +33,21 @@ struct Player {
     bellows::Sampler::Params params;
     float history[192]{}, scratch[96]{}, sub=0, power=0;
     float gate=.012589254f, reference=gate, hz=0, clarity=0, candidate=0;
+    int slots=16;
     int count=0, phase=0, pending=-1, current=0, shifts=0, layer=0, missing=0;
     bool automatic=true, held=false;
     float notePeak=0, envelope=1, target=1;
     void init(float* storage){
-        heads=storage;
         for(int j=0;j<frames;++j) storage[j]=pcm[j]/32768.f;
-        for(int l=0;l<4;l++) for(int i=0;i<16;i++){
+        bind(storage,clips,16);
+    }
+    // Bind only before starting a stream. The backing array must outlive playback.
+    void bind(const float* storage, const Clip layout[4][16], int size){
+        heads=storage;
+        slots=size;
+        for(int l=0;l<4;l++) for(int i=0;i<slots;i++){
             auto& z=zones[l*16+i];
-            const auto& c=clips[l][i];
+            const auto& c=layout[l][i];
             z.data=storage+c.offset; z.frames=c.length;
             z.root_key=43+12*l; z.sample_rate=48000;
             z.has_loop_start=z.has_loop_end=true;
@@ -69,8 +75,8 @@ struct Player {
         // The head has already played at source speed. Enter the pitched
         // clip at the same time, without replaying the initial consonant.
         auto& z=playing[current];
-        z=zones[layer*16+count%16];
-        const int skip=headDelay>=0 && headSlot==count%16 ?
+        z=zones[layer*16+count%slots];
+        const int skip=headDelay>=0 && headSlot==count%slots ?
             std::min(headPos,int(z.loop_start)-480):0;
         z.data+=skip; z.frames-=skip; z.loop_start-=skip; z.loop_end-=skip;
         banks[current].Init(&z,1);

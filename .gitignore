@@ -41,3 +41,6 @@ private/
 /fixed/trace.csv
 /fixed/test
 /fixed/private/
+
+# Private desktop projects include the imported mono recording.
+*.vcs

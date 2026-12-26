@@ -28,3 +28,10 @@ int engine_process(Engine* e,const float* x,float* y,int n,float* hz){
     *hz=e->player.hz;
     return e->player.count;
 }
+
+#include "slices.h"
+// The caller only binds a bank to a new engine, before starting the device.
+void engine_bank(Engine* e,const slices::Bank& bank){
+    e->samples=bank.data;
+    e->player.bind(e->samples.data(),bank.zones,bank.count);
+}

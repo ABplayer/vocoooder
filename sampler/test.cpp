@@ -61,7 +61,8 @@ int main(){
             assert(p.count==slot+1 && p.layer==layer);
             auto& v=p.voice[p.current];
             float minPower=1, maxPower=0;
-            for(int block=0;block<200;++block){
+            // Five seconds spans many wraps, even for the longest vowel.
+            for(int block=0;block<1000;++block){
                 std::fill_n(y,240,0.f);std::fill_n(z,240,0.f);
                 v.Process(y,z,0,240);
                 float power=0;

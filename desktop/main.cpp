@@ -9,12 +9,19 @@
 #include <sstream>
 #include <iomanip>
 #include <deque>
+#ifdef VOCO_SAMPLER
+#include <future>
+#include "../sampler/slices.h"
+void engine_bank(Engine*, const slices::Bank&);
+slices::Bank custom;
+std::wstring activeName;
+#endif
 
 using namespace std;
 using std::byte;
 wstring fmt(double v,int digits=1){
     wostringstream s;
-    s<<fixed<<setprecision(digits)<<v;
+    s<<std::fixed<<setprecision(digits)<<v;
     return s.str();
 }
 wstring level(float v){return v<.00001f?L"−∞":fmt(db(v));}
@@ -36,7 +43,7 @@ fs::path baseDir;
 #ifndef VOCO_SAMPLER
 wstring message=L"先在 03 区选算法，再连接声卡。切换前需断开，默认使用声码器。可点「演示录制」试听。";
 #else
-wstring message=L"固定 16 片，字头先行。连接声卡后点「纯效果」，请关闭声卡直通。";
+wstring message=L"可直接演奏内置音色，也可先点「导入 WAV」制作音色。连接后点「纯效果」，关闭声卡直通。";
 #endif
 unique_ptr<Studio> studio;
 unique_ptr<Take> take;
@@ -148,6 +155,7 @@ void prepare(){
     engine_set_vocoder(studio->engine.get(),useVocoder);
 #else
     useVocoder=false;
+    if(custom.count) engine_bank(studio->engine.get(),custom);
 #endif
     configure();
     note=0; rescue=false; frozen=false; pitch=0; maxUs=0;
@@ -411,6 +419,9 @@ void wave(int c,int y){
     int fill=int(644*clamp((db(pk)+60.f)/60.f,0.f,1.f));
     if(fill>0) box(386,y+94,fill,4,pk>.99f?red:col,0);
 }
+#ifdef VOCO_SAMPLER
+#include "../sampler/editor.hpp"
+#endif
 void paint(){
     RECT area; GetClientRect(win,&area);
     if(area.right<=0||area.bottom<=0) return;
@@ -424,20 +435,25 @@ void paint(){
     auto backdrop=CreateSolidBrush(bg);
     FillRect(dc,&area,backdrop); DeleteObject(backdrop);
     buttons.clear();
+#ifdef VOCO_SAMPLER
+    if(editor::visible) editor::draw();
+    else
+#endif
+    {
     int heights[]={12,24,38,19,29,12};
     for(int i=0;i<6;i++) box(26+7*i,42-heights[i]/2,4,heights[i],green,2);
     text(81,18,190,44,L"vocoooder",fg,30,700);
 #ifndef VOCO_SAMPLER
-    text(265,25,210,32,L"实验工作台  /  v" VOCO_VERSION,muted,15);
+    text(265,25,210,32,L"实验工作台  /  " VOCO_VERSION,muted,15);
 #else
-    text(265,25,210,32,L"单音采样器  /  v" VOCO_VERSION,muted,15);
+    text(265,25,210,32,L"单音采样器  /  " VOCO_VERSION,muted,15);
 #endif
     text(480,25,230,32,sim?L"模拟输入  ·  48 kHz":playing?L"回放  "+durationText(played.load()):
          live?(ctx.backend==ma_backend_wasapi?L"WASAPI  ·  48 kHz":L"WinMM  ·  48 kHz"):L"声卡未连接",live||sim?green:muted,15,600,DT_RIGHT);
 #ifndef VOCO_SAMPLER
     button(1,736,23,148,38,L"演示录制  ·  8 s",!sim&&!live&&!playing);
 #else
-    text(736,23,148,38,L"DAISY SEED3",green,15,600,DT_RIGHT);
+    button(90,736,23,148,38,L"导入 WAV",!live&&!playing&&!sim,green);
 #endif
     button(2,898,23,158,38,L"操作指南",!sim&&!live);
     box(24,86,316,310,panel);
@@ -473,7 +489,7 @@ void paint(){
     if(!live&&!sim&&!playing) button(43,914,99,116,30,L"恢复内置",!pack.empty());
     else button(5,914,99,116,30,L"回到首字",live||sim);
 #else
-    text(532,99,365,30,L"字头先行  /  16 个音节  ·  四音区",green,15,600,DT_RIGHT);
+    text(542,99,355,30,custom.count?to_wstring(slotCount)+L" 片   /   "+activeName:L"内置 16 片  ·  四音区",green,15,600,DT_RIGHT);
     button(5,914,99,116,30,L"回到首字",live);
 #endif
     box(382,142,648,70,bg,8);
@@ -497,6 +513,7 @@ void paint(){
     button(7,746,685,128,38,L"更改目录",!sim&&!live&&!playing);
     button(8,890,685,140,38,L"打开录音目录",!recording());
     text(28,750,1028,30,message,muted,14);
+    }
     BitBlt(target,0,0,area.right,area.bottom,dc,0,0,SRCCOPY);
     SelectObject(dc,old); DeleteObject(bm); DeleteDC(dc);
     EndPaint(win,&ps);
@@ -506,7 +523,7 @@ void guide(){
 #ifndef VOCO_SAMPLER
         L"连接前在 03 区选算法。声码器用吉他做载波，采样尾部自动 Freeze；采样变调沿用上一版。\n"
 #else
-        L"固定音色版。单音逐次拨弦，推弦改变当前音高，消音结束采样。\n"
+        L"可直接使用内置音色。换音色请先断开声卡，点「导入 WAV」，试听后「应用到演奏」。\n"
 #endif
         L"① 吉他接声卡 INST / Hi-Z，戴耳机，先调低音量并关闭 Direct Monitor。\n"
         L"选择输入、输出和吉他所在的通道，点「连接声卡」。建议同一声卡，48 kHz。\n\n"
@@ -539,7 +556,10 @@ void chooseDir(){
     } else message=L"无法打开目录选择器。";
 }
 void action(int id){
-#ifndef VOCO_SAMPLER
+#ifdef VOCO_SAMPLER
+    if(editor::visible){editor::action(id);return;}
+    if(id==90 && !live&&!playing&&!sim){editor::show(true);return;}
+#else
     if(!live&&!playing&&!sim){
         if(id==42) choosePack();
         if(id==43){pack.clear(); slotCount=16; note=0; message=L"已恢复内置合成音色。";}
@@ -599,6 +619,9 @@ LRESULT CALLBACK proc(HWND hwnd,UINT msg,WPARAM wp,LPARAM lp){
 #else
         SendMessageW(combos[3],CB_SETCURSEL,1,0);
 #endif
+#ifdef VOCO_SAMPLER
+        DragAcceptFiles(win,TRUE);
+#endif
         scan(); layout(); SetTimer(win,1,32,nullptr); return 0;
     case WM_ERASEBKGND: return 1;
     case WM_SIZE: if(win && wp!=SIZE_MINIMIZED) layout(); return 0;
@@ -606,6 +629,9 @@ LRESULT CALLBACK proc(HWND hwnd,UINT msg,WPARAM wp,LPARAM lp){
         ((MINMAXINFO*)lp)->ptMinTrackSize={770,596}; return 0;
     case WM_PAINT: paint(); return 0;
     case WM_TIMER:{
+#ifdef VOCO_SAMPLER
+        if(editor::visible){editor::tick();return 0;}
+#endif
         bool wasActive=sim||live||playing;
         if(sim) demoStep(1536);
         if(live){
@@ -620,14 +646,43 @@ LRESULT CALLBACK proc(HWND hwnd,UINT msg,WPARAM wp,LPARAM lp){
         if(wasActive) InvalidateRect(win,nullptr,FALSE);
         return 0;
     }
+#ifdef VOCO_SAMPLER
+    case WM_DROPFILES:{
+        auto files=reinterpret_cast<HDROP>(wp);
+        wchar_t path[MAX_PATH]{};
+        auto len=DragQueryFileW(files,0,nullptr,0);
+        if(len>0&&len<MAX_PATH) DragQueryFileW(files,0,path,MAX_PATH);
+        DragFinish(files);
+        if(*path) editor::drop(path);
+        return 0;
+    }
+    case WM_LBUTTONUP:case WM_CAPTURECHANGED:
+        if(editor::visible) editor::mouse(msg,0,0);
+        return 0;
+    case WM_KEYDOWN:
+        if(editor::visible && wp=='Z' && (GetKeyState(VK_CONTROL)&0x8000)) editor::action(111);
+        if(editor::visible && wp==VK_ESCAPE) editor::action(100);
+        return 0;
+#endif
     case WM_MOUSEMOVE:{
+#ifdef VOCO_SAMPLER
+        if(editor::visible && editor::mouse(msg,int((GET_X_LPARAM(lp)-dx)/zoom),int((GET_Y_LPARAM(lp)-dy)/zoom))) return 0;
+#endif
         int b=hit(lp);
         if(b>=0) SetCursor(LoadCursor(nullptr,IDC_HAND));
         if(hover!=b){hover=b; InvalidateRect(win,nullptr,FALSE);}
         return 0;
     }
-    case WM_LBUTTONDOWN: action(hit(lp)); return 0;
+    case WM_LBUTTONDOWN:
+#ifdef VOCO_SAMPLER
+        if(editor::visible && editor::mouse(msg,int((GET_X_LPARAM(lp)-dx)/zoom),int((GET_Y_LPARAM(lp)-dy)/zoom))) return 0;
+#endif
+        action(hit(lp));return 0;
     case WM_CLOSE:
+#ifdef VOCO_SAMPLER
+        editor::silence();
+        if(editor::busy()) editor::job.wait();
+#endif
         stop(); DestroyWindow(win); return 0;
     case WM_DESTROY:
         if(ready) ma_context_uninit(&ctx);
@@ -651,6 +706,18 @@ int WINAPI wWinMain(HINSTANCE inst,HINSTANCE,LPWSTR args,int show){
         return take && take->good() && fs::exists(take->folder/"report.html") && take->frames==demo.size() && take->triggers==16 ? 0 : 1;
     }
 #else
+    if(wstring(args)==L"--wav-test"){
+        try{
+            auto source=slices::load(L"input.wav",70);
+            slices::save(source,L"test.vcs");
+            auto restored=slices::load(L"test.vcs",70);
+            editor::activate(slices::render(restored));
+            ofstream report("cuts.csv");
+            report<<"begin,end,center,hz,clarity,stableMs\n";
+            for(auto& c:restored.cuts) report<<c.begin<<','<<c.end<<','<<c.center<<','<<c.root<<','<<c.clarity<<','<<c.stableMs<<'\n';
+            args=const_cast<LPWSTR>(L"--sampler-test");
+        }catch(...){return 3;}
+    }
     if(wstring(args)==L"--sampler-test" || wstring(args)==L"--fixed-test"){
         ifstream test("test.f32",ios::binary);
         float x;
@@ -678,8 +745,14 @@ int WINAPI wWinMain(HINSTANCE inst,HINSTANCE,LPWSTR args,int show){
     RECT rc{0,0,int(W*scale),int(H*scale)};
     AdjustWindowRect(&rc,style,FALSE);
     int w=rc.right-rc.left,h=rc.bottom-rc.top;
-    if(!CreateWindowW(wc.lpszClassName,L"Vocoooder v" VOCO_VERSION,style,
+    if(!CreateWindowW(wc.lpszClassName,L"Vocoooder " VOCO_VERSION,style,
         (area.left+area.right-w)/2,(area.top+area.bottom-h)/2,w,h,nullptr,nullptr,inst,nullptr)) return 1;
+#ifdef VOCO_SAMPLER
+    int argc=0;
+    auto argv=CommandLineToArgvW(GetCommandLineW(),&argc);
+    if(argv && argc==2) editor::drop(argv[1]);
+    if(argv) LocalFree(argv);
+#endif
     ShowWindow(win,show);
     MSG msg;
     while(GetMessageW(&msg,nullptr,0,0)>0){TranslateMessage(&msg);DispatchMessageW(&msg);}
