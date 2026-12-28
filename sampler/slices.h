@@ -23,13 +23,18 @@ struct Project {
 };
 struct Bank {
     Audio data;
-    fixed::Clip zones[4][16]{};
+    fixed::Clip zones[fixed::pitchLayers][16]{};
+    fixed::Attack attacks[16]{};
     int count=0;
 };
 void analyze(const Audio&, Cut&, int preferred=-1);
 std::vector<Cut> detect(const Audio&, int gapMs);
-Project load(const std::filesystem::path&, int gapMs);
+// Half-open selections never alter the backing audio. A reviewable WAV
+// with no usable automatic split can still be opened in the editor.
+enum class Selection { ReplaceOverlaps, Solo, DetectInside };
+std::vector<Cut> selectRange(const Project&, int a,int b,Selection,int gapMs=70);
+Project load(const std::filesystem::path&, int gapMs, bool manualFallback=false);
 void save(const Project&, const std::filesystem::path&);
 Bank render(const Project&, std::atomic<int>* progress=nullptr);
-Audio audition(const Project&, int index, float hz);
+Audio audition(const Project&, int index, float hz, int style=2);
 }

@@ -33,5 +33,12 @@ int engine_process(Engine* e,const float* x,float* y,int n,float* hz){
 // The caller only binds a bank to a new engine, before starting the device.
 void engine_bank(Engine* e,const slices::Bank& bank){
     e->samples=bank.data;
-    e->player.bind(e->samples.data(),bank.zones,bank.count);
+    e->player.bind(e->samples.data(),bank.zones,bank.count,bank.attacks);
+}
+void engine_style(Engine* e,int style){e->player.requestedStyle=style;}
+void engine_articulation(const Engine* e,int* style,int* root,int* end){
+    const auto& p=e->player;
+    *style=p.style;
+    *root=p.held?fixed::rootKey(p.layer):-1;
+    *end=p.held?p.detailEnd/48:0;
 }

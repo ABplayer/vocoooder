@@ -79,7 +79,11 @@ struct Vowel {
         }
     }
 
-    void onset(float* out) const {
+    void onset(Bank& bank,int slot) const {
+        int n=std::min(5760,int(wave.size()));
+        bank.attacks[slot]={int(bank.data.size()),n,min(n,anchor),float(root)};
+        bank.data.insert(bank.data.end(),wave.begin(),wave.begin()+n);
+        auto out=bank.data.data()+slot*head;
         // Keep the source consonant at normal speed while the tracker locks.
         double lp=0;
         double gain=.103/max(.015,rms(wave,0,head));
@@ -91,7 +95,7 @@ struct Vowel {
     }
 
     void layer(Bank& bank,int slot,int l) const {
-        double hz=440.*exp2((43+12*l-69)/12.);
+        double hz=440.*exp2((fixed::rootKey(l)-69)/12.);
         int turns=int(round(.267*hz));
         int length=int(round(turns*rate/hz));
         int start=clamp(anchor+1680,head,18240);
@@ -179,40 +183,40 @@ Bank render(const Project& project,atomic<int>* progress){
            c.center<c.begin+margin || c.center>c.end-margin || !c.usable())
             throw Error{L"第 "+to_wstring(i+1)+L" 片没有找到可靠元音。请调整黄线，或删除该片。"};
         Vowel vowel(project.audio,c);
-        vowel.onset(bank.data.data()+i*head);
-        for(int l=0;l<4;l++){
+        vowel.onset(bank,i);
+        for(int l=0;l<fixed::pitchLayers;l++){
             vowel.layer(bank,i,l);
-            if(progress) progress->store(4*i+l+1);
+            if(progress) progress->store(fixed::pitchLayers*i+l+1);
         }
     }
     return bank;
 }
 
-Audio audition(const Project& p,int index,float hz){
+Audio audition(const Project& p,int index,float hz,int style){
     // Preview the actual playback path, with a 15 ms lead for pitch lock.
     const auto& c=p.cuts.at(index);
     Bank bank;
     bank.data.resize(head);
     Vowel v(p.audio,c);
-    v.onset(bank.data.data());
-    int layer=hz<138.59f?0:hz<277.18f?1:hz<554.36f?2:3;
+    v.onset(bank,0);
+    int layer=fixed::chooseLayer(hz,style);
     v.layer(bank,0,layer);
-    for(int i=0;i<4;i++) bank.zones[i][0]=bank.zones[layer][0];
+    for(int i=0;i<fixed::pitchLayers;i++) bank.zones[i][0]=bank.zones[layer][0];
     fixed::Player player;
-    player.bind(bank.data.data(),bank.zones,1);
+    player.bind(bank.data.data(),bank.zones,1,bank.attacks);
+    player.style=style;
     player.pending=2;
     player.beginHead();
-    player.headPos=720;
-    player.start(hz);
     Audio out(rate+2400);
+    for(int i=0;i<720;i++) out[i]=player.mix(0);
+    player.start(hz);
     float right[hop]{};
     for(int j=720;j<int(out.size());j+=hop){
         if(j==rate) player.release();
         fill_n(right,hop,0.f);
         player.voice[player.current].Process(out.data()+j,right,0,hop);
+        for(int i=0;i<hop;i++) out[j+i]=player.mix(out[j+i]);
     }
-    // start() fades the remaining consonant over 384 samples.
-    for(int i=0;i<720+384;i++) out[i]+=bank.data[i]*min(1.f,(720+384-i)/384.f);
     return out;
 }
 }

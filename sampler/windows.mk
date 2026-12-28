@@ -17,7 +17,7 @@ $(APP): $(VERSION_OBJ) $(OBJS) ../desktop/build/backend.o
 	$(CXX) -static -s -municode -mwindows $^ -o $@ $(LIBS)
 build/win-world-%.o: build/world.ready
 	$(CXX) -std=c++17 -O3 -I$(WORLD) -c $(WORLD)/$*.cpp -o $@
-build/win-bank.o: build/bank.cpp bank.h
+build/win-bank.o: build/desktop-bank.cpp bank.h
 	$(CXX) $(FLAGS) -c $< -o $@
 build/win-main.o: ../desktop/main.cpp ../VERSION ../desktop/build/backend.o editor.hpp
 	$(CXX) $(VERSION_FLAGS) $(FLAGS) -MMD -c $< -o $@

@@ -26,6 +26,7 @@ struct Block {
     float hz=0, us=0, threshold=0;
     bool automatic=true;
 #ifdef VOCO_SAMPLER
+    int style=2,rootKey=-1,detailMs=0;
     int picks=0,heads=0,headMs=-1,vowelMs=-1,carried=0;
 #endif
     uint64_t start=0;
@@ -52,6 +53,9 @@ struct Studio {
     bool vocoder=false; // constant for one stream
     std::atomic<bool> automatic{true};
     std::atomic<int> mode{0}, gate{-38}, gain{-12};
+#ifdef VOCO_SAMPLER
+    std::atomic<int> style{2};
+#endif
     std::atomic<bool> rewind{false};
     std::atomic<unsigned> dropped{0}, head{0}, tail{0};
     static constexpr unsigned capacity=1024;
@@ -88,6 +92,9 @@ struct Studio {
                 engine_gate(engine.get(),lin(b.gate));
                 b.automatic=automatic.load();
                 engine_auto_gate(engine.get(),b.automatic);
+#ifdef VOCO_SAMPLER
+                engine_style(engine.get(),style.load());
+#endif
                 if(rewind.exchange(false)) engine_rewind(engine.get());
             }
             int count=std::min(N-b.n,frames);
@@ -95,6 +102,7 @@ struct Studio {
             b.note=engine_process(engine.get(),b.data[0]+b.n,b.data[1]+b.n,count,&b.hz);
             b.threshold=engine_threshold(engine.get());
 #ifdef VOCO_SAMPLER
+            engine_articulation(engine.get(),&b.style,&b.rootKey,&b.detailMs);
             engine_timing(engine.get(),&b.picks,&b.heads,&b.headMs,&b.vowelMs,&b.carried);
 #endif
             b.frozen|=engine_frozen(engine.get())!=0;
@@ -156,7 +164,7 @@ struct Take {
         for(auto key:{"dry","wet","out"})
             csv<<","<<key<<"_peak_dbfs,"<<key<<"_rms_dbfs,"<<key<<"_clip_samples";
 #ifdef VOCO_SAMPLER
-        csv<<",pick_count,head_count,head_wait_ms,vowel_wait_ms,carried_count";
+        csv<<",pick_count,head_count,head_wait_ms,vowel_wait_ms,carried_count,articulation_mode,zone_midi,detail_end_ms";
 #endif
         csv<<",version\n";
         active=good();
@@ -186,7 +194,8 @@ struct Take {
             csv<<','<<db(s.peak[c])<<','<<db(s.rms[c])<<','<<s.clips[c];
         }
 #ifdef VOCO_SAMPLER
-        csv<<','<<b.picks<<','<<b.heads<<','<<b.headMs<<','<<b.vowelMs<<','<<b.carried;
+        csv<<','<<b.picks<<','<<b.heads<<','<<b.headMs<<','<<b.vowelMs<<','<<b.carried
+           <<','<<b.style<<','<<b.rootKey<<','<<b.detailMs;
 #endif
         csv<<','<<VOCO_VERSION<<'\n';
         maxUs=std::max(maxUs,b.us);

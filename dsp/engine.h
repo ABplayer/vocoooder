@@ -12,6 +12,8 @@ float engine_threshold(const Engine*);
 void engine_gate(Engine*, float);
 void engine_rewind(Engine*);
 #ifdef VOCO_SAMPLER
+void engine_style(Engine*,int style);
+void engine_articulation(const Engine*,int* style,int* root,int* end);
 void engine_timing(const Engine*,int* picks,int* heads,int* headMs,int* vowelMs,int* carried);
 #endif
 int engine_process(Engine*,const float*,float*,int,float*);

@@ -74,6 +74,8 @@ class SliceTests(unittest.TestCase):
         for n in (16, 17):
             write(self.file, 48000, np.tile(np.r_[x, np.zeros(7200)], n).astype('f'))
             result = self.run_import(reject=n>16)
+            if n==17:
+                subprocess.run([(Path(__file__).parent / "build" / "test-slices").resolve(), str(self.file), "70", "2"],check=True)
             if n==16:
                 self.assertEqual(len(result[0]), n)
 

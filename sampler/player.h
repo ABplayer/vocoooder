@@ -1,6 +1,9 @@
 // SPDX-License-Identifier: GPL-2.0-only
 #pragma once
 #include "bank.h"
+#ifdef VOCO_SAMPLER
+#include "articulation.h"
+#endif
 #include "../dsp/input.h"
 #include "../dsp/vocoder.h"
 #include <bellows/analysis/pitch.h>
@@ -12,7 +15,7 @@ struct Player {
     voc::Mains mains;
     voc::PickDetector pick;
     voc::Sensitivity sensitivity;
-    bellows::SampleZone zones[64]{};
+    bellows::SampleZone zones[pitchLayers*16]{};
     bellows::SamplerBank banks[2]{};
     bellows::SampleZone playing[2]{};
     const float* heads=nullptr;
@@ -20,6 +23,16 @@ struct Player {
     int headPos=headFrames, headSlot=0, headFade=0;
     int pickCount=0, headStarts=0, headDelay=-1, vowelDelay=-1;
     int overlap=0, unsupported=0, carried=0;
+#ifdef VOCO_SAMPLER
+    // A preset is latched on a new pick. Changing the UI during sustain
+    // never retunes, restarts or advances the current syllable.
+    int requestedStyle=2, style=2;
+    Consonant detail[16];
+    int detailSlot=0, detailPos=0, detailEnd=0, detailStart=0;
+    void cutDetail(){
+        if(detailEnd>detailPos) detailEnd=std::min(detailEnd,detailPos+240);
+    }
+#endif
     void beginHead(){
         headSlot=count%slots;
         headPos=headFade=0;
@@ -39,17 +52,28 @@ struct Player {
     float notePeak=0, envelope=1, target=1;
     void init(float* storage){
         for(int j=0;j<frames;++j) storage[j]=pcm[j]/32768.f;
+#ifdef VOCO_SAMPLER
+        bind(storage,clips,16,attacks);
+#else
         bind(storage,clips,16);
+#endif
     }
     // Bind only before starting a stream. The backing array must outlive playback.
-    void bind(const float* storage, const Clip layout[4][16], int size){
+    void bind(const float* storage, const Clip layout[pitchLayers][16], int size
+#ifdef VOCO_SAMPLER
+              , const Attack* onsets
+#endif
+              ){
+#ifdef VOCO_SAMPLER
+        for(int i=0;i<size;i++) detail[i].prepare(storage,onsets[i]);
+#endif
         heads=storage;
         slots=size;
-        for(int l=0;l<4;l++) for(int i=0;i<slots;i++){
+        for(int l=0;l<pitchLayers;l++) for(int i=0;i<slots;i++){
             auto& z=zones[l*16+i];
             const auto& c=layout[l][i];
             z.data=storage+c.offset; z.frames=c.length;
-            z.root_key=43+12*l; z.sample_rate=48000;
+            z.root_key=rootKey(l); z.sample_rate=48000;
             z.has_loop_start=z.has_loop_end=true;
             z.loop_start=c.start; z.loop_end=c.end;
             z.loop_mode=bellows::LoopMode::kLoop;
@@ -62,6 +86,9 @@ struct Player {
         params.veltrack=0;
     }
     void release(){
+#ifdef VOCO_SAMPLER
+        cutDetail();
+#endif
         if(held) voice[current].NoteOff();
         held=false; hz=0; shifts=0; missing=unsupported=0;
         fadeHead();
@@ -70,7 +97,11 @@ struct Player {
     void start(float f){
         vowelDelay=pending>0 ? (pending-1)*5:0;
         release();
+#ifdef VOCO_SAMPLER
+        layer=chooseLayer(f,style);
+#else
         layer=(f<138.59f?0:f<277.18f?1:f<554.36f?2:3);
+#endif
         current^=1;
         // The head has already played at source speed. Enter the pitched
         // clip at the same time, without replaying the initial consonant.
@@ -78,6 +109,14 @@ struct Player {
         z=zones[layer*16+count%slots];
         const int skip=headDelay>=0 && headSlot==count%slots ?
             std::min(headPos,int(z.loop_start)-480):0;
+#ifdef VOCO_SAMPLER
+        // Finish the unpitched transient on its own clock. Never restart a
+        // consonant that was skipped or finished while waiting for pitch.
+        detailSlot=count%slots;
+        detailPos=detailStart=headPos;
+        detailEnd=style && headDelay>=0 && headSlot==detailSlot && headPos<headFrames
+            ? int(detail[detailSlot].samples.size()) : 0;
+#endif
         z.data+=skip; z.frames-=skip; z.loop_start-=skip; z.loop_end-=skip;
         banks[current].Init(&z,1);
         voice[current].Init(48000,&banks[current],params);
@@ -104,6 +143,10 @@ struct Player {
         gate=automatic?sensitivity.threshold:reference;
         if(pick.update(level,gate)){
             ++pickCount;
+#ifdef VOCO_SAMPLER
+            style=requestedStyle;
+            cutDetail();
+#endif
             headDelay=vowelDelay=-1;
             fadeHead();
             pending=overlap=0;
@@ -161,6 +204,25 @@ struct Player {
         }
         std::move(history+30,history+192,history);
     }
+    float mix(float body){
+        float h=0;
+        if(headPos<headFrames){
+            h=heads[headFrames*headSlot+headPos++];
+            if(headFade){
+                h*=headFade/384.f;
+                if(!--headFade) headPos=headFrames;
+            }
+        }
+#ifdef VOCO_SAMPLER
+        if(detailPos<detailEnd){
+            // Ramp in against the original 8 ms fade. A new pick or
+            // mute can shorten this window at any time.
+            float w=std::min({1.f,(detailPos-detailStart)/384.f,(detailEnd-detailPos)/240.f});
+            h+=w*detail[detailSlot].samples[detailPos++];
+        }
+#endif
+        return std::clamp(body*envelope+h,-.98f,.98f);
+    }
     void process(const float* input,float* output,int n){
         float right[hop];
         while(n>0){
@@ -177,15 +239,7 @@ struct Player {
             for(auto& v:voice) v.Process(output,right,0,size);
             for(int j=0;j<size;++j){
                 envelope+=(target-envelope)*(target>envelope?.002f:.00045f);
-                float h=0;
-                if(headPos<headFrames){
-                    h=heads[headFrames*headSlot+headPos++];
-                    if(headFade){
-                        h*=headFade/384.f;
-                        if(!--headFade) headPos=headFrames;
-                    }
-                }
-                output[j]=std::clamp(output[j]*envelope+h,-.98f,.98f);
+                output[j]=mix(output[j]);
             }
             if(phase==hop){phase=0;analyze();}
             n-=size; input+=size;output+=size;

@@ -4,6 +4,7 @@
 
 - Windows 构建下载 [miniaudio 0.11.22](https://github.com/mackron/miniaudio/tree/0.11.22) 并验证 SHA-256，选择其 MIT No Attribution 选项。见 [原许可文本](desktop/miniaudio-license.txt)。
 - Python 工具通过 pip 安装 [NumPy](https://github.com/numpy/numpy)、[SciPy](https://github.com/scipy/scipy)（BSD-3-Clause）和 [miniaudio Python 绑定](https://github.com/irmen/pyminiaudio)（MIT）。浏览器自动化测试使用 [Playwright](https://github.com/microsoft/playwright)（Apache-2.0）。这些依赖不随本仓库代码分发。
+- [GuitarVocoder](https://github.com/duncanwold/GuitarVocoder/tree/3343aaf8f1654b0a8b223a3fee442be6f7b8bc34)（Duncan Wold / Yacht Pockets，MIT）提供清辅音处理的设计参考。本项目自行实现采样字头分析，没有引入该项目的代码、音频或 JUCE 依赖。
 - [GuitarPedal](https://github.com/ABplayer/GuitarPedal) 提供了浏览器配置和离线切换的设计参考。[Daisy](https://docs.daisy.audio/hardware/) 是硬件选型参考。本仓库未复制这些项目的固件或 PCB 文件。
 - 演示信号由本项目脚本生成。外部音频及其生成的音色包须另行取得授权，本项目许可不授予第三方音频的使用权。
 
@@ -23,3 +24,9 @@
 - 分发 Windows 构建时，请保留本项目 GPL-2.0-only、WORLD BSD-3-Clause 和 Bellows MIT 声明，按实际构建提供对应源码、生成音色及构建所需的脚本与说明。合成测试素材可以由仓库脚本本地生成。
 - libDaisy 的 [SDK 子模块](https://github.com/electro-smith/libDaisy/blob/d74d16d43e4b3079725552ea9bbabc0114292ce7/.gitmodules) 有各自的许可。固定版本中，[CMSIS_5](https://github.com/ARM-software/CMSIS_5/blob/2b7495b8535bdcb306dac29b9ded4cfb679d7e5c/LICENSE.txt)、[CMSIS-DSP](https://github.com/ARM-software/CMSIS-DSP/blob/3a04f817a4380c00ff51f9bcdc6c4e4bb7a18b80/LICENSE.txt) 和 [STM32H7 设备支持](https://github.com/STMicroelectronics/cmsis_device_h7/blob/6dac8c24d7b38ab20806d27dd7d8285a6433b8f7/LICENSE.md) 的顶层许可为 Apache-2.0，[STM32H7 HAL](https://github.com/STMicroelectronics/stm32h7xx_hal_driver/blob/404a70d4c19c124636c78801ff7c0dbc87bc4256/LICENSE.md) 为 BSD-3-Clause，[USB Device](https://github.com/STMicroelectronics/stm32_mw_usb_device/blob/7b5e6886d2f11ad15d2b46364e8a96984358f639/LICENSE.md) 使用 ST SLA0044。
 - **本仓库不发布合并后的 Seed3 固件。** Apache-2.0 与 GPL-2.0-only 存在[许可兼容性问题](https://www.gnu.org/licenses/license-list.html#apache2)，ST 专用条款也有额外限制。公开分发前须按实际包含、链接的文件和运行库逐项核对，先解决冲突或取得相应授权。仅附上许可文件不能消除这些冲突。
+
+### 思澈 Nano R16N16
+
+- [SiFli-SDK 5b8ac5d](https://github.com/OpenSiFli/SiFli-SDK/tree/5b8ac5d71be828e42d626174420aa57706da2137) 的顶层 [Apache-2.0 许可](https://github.com/OpenSiFli/SiFli-SDK/blob/5b8ac5d71be828e42d626174420aa57706da2137/LICENSE)及各组件的许可分别适用。RT-Thread、HAL、CMSIS、引导及芯片补丁由开发者本地获取。项目使用 SDK 接口，板级初始化参考官方 [AUDPRC 录放例程](https://github.com/OpenSiFli/SiFli-SDK/tree/5b8ac5d71be828e42d626174420aa57706da2137/example/rt_device/audprc)，DMA 回调语义依据 [drv_audprc.c](https://github.com/OpenSiFli/SiFli-SDK/blob/5b8ac5d71be828e42d626174420aa57706da2137/rtos/rtthread/bsp/sifli/drivers/drv_audprc.c)。本仓库不收录厂商 SDK 或示例源码。
+- 电脑辅助工具以独立进程调用 [OpenSiFli/sftool 0.2.7](https://github.com/OpenSiFli/sftool/releases/tag/0.2.7)，按 SDK 清单校验厂商 Windows 压缩包。sftool 使用 [Apache-2.0](https://github.com/OpenSiFli/sftool/blob/0.2.7/LICENSE)，请保留相应声明。
+- 目前仅供本地开发验证。与 Seed3 相同，项目 GPL-2.0-only 与 Apache-2.0 的许可兼容问题尚未解决，不能将链接了 SDK 的固件直接作为公开发行物。个人音色库、引导程序、工具二进制和组合镜像均不提交，勿将私人试机包上传到公开仓库。
