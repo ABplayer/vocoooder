@@ -14,6 +14,8 @@
 #include "../sampler/slices.h"
 void engine_bank(Engine*, const slices::Bank&);
 slices::Bank custom;
+int articulationMode=2;
+constexpr const wchar_t* articulationNames[]={L"原版",L"字头",L"清晰"};
 std::wstring activeName;
 #endif
 
@@ -43,7 +45,7 @@ fs::path baseDir;
 #ifndef VOCO_SAMPLER
 wstring message=L"先在 03 区选算法，再连接声卡。切换前需断开，默认使用声码器。可点「演示录制」试听。";
 #else
-wstring message=L"可直接演奏内置音色，也可先点「导入 WAV」制作音色。连接后点「纯效果」，关闭声卡直通。";
+wstring message=L"先关闭声卡直通，连接后点「纯效果」。拖入 WAV 或点「切片台」试听、框选并制作音色。";
 #endif
 unique_ptr<Studio> studio;
 unique_ptr<Take> take;
@@ -79,6 +81,9 @@ void configure(){
     studio->gate=gateDB;
     studio->automatic=automatic;
     studio->gain=volumeDB;
+#ifdef VOCO_SAMPLER
+    studio->style=articulationMode;
+#endif
 }
 
 struct Resource {
@@ -330,7 +335,7 @@ double zoom=1;
 int dx=0,dy=0;
 int px(int v){return int(round(v*zoom));}
 RECT rect(int x,int y,int w,int h){return {dx+px(x),dy+px(y),dx+px(x+w),dy+px(y+h)};}
-constexpr COLORREF bg=RGB(15,20,25),panel=RGB(26,33,40),raised=RGB(41,51,61),
+constexpr COLORREF bg=RGB(11,14,21),panel=RGB(23,28,40),raised=RGB(43,51,70),
     fg=RGB(239,244,245),muted=RGB(166,181,194),green=RGB(150,237,180),
     yellow=RGB(255,206,128),red=RGB(255,118,106),blue=RGB(123,199,255),violet=RGB(197,166,255);
 constexpr COLORREF colors[]={blue,violet,green};
@@ -341,10 +346,12 @@ vector<Button> buttons;
 int hover=-1;
 void box(int x,int y,int w,int h,COLORREF c,int radius=10){
     RECT r=rect(x,y,w,h);
+    if(!radius){
+        SetDCBrushColor(dc,c);FillRect(dc,&r,HBRUSH(GetStockObject(DC_BRUSH)));return;
+    }
     auto b=CreateSolidBrush(c);
     auto old=SelectObject(dc,b);
-    if(radius) RoundRect(dc,r.left,r.top,r.right,r.bottom,px(radius*2),px(radius*2));
-    else FillRect(dc,&r,b);
+    RoundRect(dc,r.left,r.top,r.right,r.bottom,px(radius*2),px(radius*2));
     SelectObject(dc,old); DeleteObject(b);
 }
 HFONT font(int size,int weight){
@@ -362,7 +369,10 @@ void text(int x,int y,int w,int h,const wstring& s,COLORREF c=fg,int size=15,int
 void button(int id,int x,int y,int w,int h,const wstring& label,bool enabled=true,COLORREF c=raised){
     if(enabled) buttons.push_back({rect(x,y,w,h),id});
     auto ink=c==raised?fg:bg;
-    if(enabled && id==hover && c==raised) c=RGB(64,77,90);
+    if(enabled && id==hover){
+        if(c==raised)c=RGB(65,78,100);
+        else c=RGB((3*GetRValue(c)+255)/4,(3*GetGValue(c)+255)/4,(3*GetBValue(c)+255)/4);
+    }
     box(x,y,w,h,enabled?c:RGB(33,41,49),7);
     text(x,y,w,h,label,enabled?ink:RGB(113,130,145),15,600,DT_CENTER);
 }
@@ -420,6 +430,7 @@ void wave(int c,int y){
     if(fill>0) box(386,y+94,fill,4,pk>.99f?red:col,0);
 }
 #ifdef VOCO_SAMPLER
+#include "../sampler/desk.hpp"
 #include "../sampler/editor.hpp"
 #endif
 void paint(){
@@ -437,24 +448,16 @@ void paint(){
     buttons.clear();
 #ifdef VOCO_SAMPLER
     if(editor::visible) editor::draw();
-    else
-#endif
+    else desk::draw();
+#else
     {
     int heights[]={12,24,38,19,29,12};
     for(int i=0;i<6;i++) box(26+7*i,42-heights[i]/2,4,heights[i],green,2);
     text(81,18,190,44,L"vocoooder",fg,30,700);
-#ifndef VOCO_SAMPLER
     text(265,25,210,32,L"实验工作台  /  " VOCO_VERSION,muted,15);
-#else
-    text(265,25,210,32,L"单音采样器  /  " VOCO_VERSION,muted,15);
-#endif
     text(480,25,230,32,sim?L"模拟输入  ·  48 kHz":playing?L"回放  "+durationText(played.load()):
          live?(ctx.backend==ma_backend_wasapi?L"WASAPI  ·  48 kHz":L"WinMM  ·  48 kHz"):L"声卡未连接",live||sim?green:muted,15,600,DT_RIGHT);
-#ifndef VOCO_SAMPLER
     button(1,736,23,148,38,L"演示录制  ·  8 s",!sim&&!live&&!playing);
-#else
-    button(90,736,23,148,38,L"导入 WAV",!live&&!playing&&!sim,green);
-#endif
     button(2,898,23,158,38,L"操作指南",!sim&&!live);
     box(24,86,316,310,panel);
     text(44,99,270,30,L"01    连接声卡",fg,19,700);
@@ -476,7 +479,6 @@ void paint(){
     param(24,599,L"监听音量",to_wstring(volumeDB)+L" dB");
     box(358,86,698,568,panel);
     text(382,99,157,30,L"03    实时信号",fg,19,700);
-#ifndef VOCO_SAMPLER
     if(!live && !sim && !playing){
         button(40,538,99,117,30,L"声码器",true,useVocoder?green:raised);
         button(41,663,99,117,30,L"采样变调",true,useVocoder?raised:green);
@@ -488,10 +490,6 @@ void paint(){
     }
     if(!live&&!sim&&!playing) button(43,914,99,116,30,L"恢复内置",!pack.empty());
     else button(5,914,99,116,30,L"回到首字",live||sim);
-#else
-    text(542,99,355,30,custom.count?to_wstring(slotCount)+L" 片   /   "+activeName:L"内置 16 片  ·  四音区",green,15,600,DT_RIGHT);
-    button(5,914,99,116,30,L"回到首字",live);
-#endif
     box(382,142,648,70,bg,8);
     unsigned drops=studio?studio->dropped.load():0;
     wstring metrics[]={pitch?fmt(pitch)+L" Hz":L"—",note?to_wstring((note-1)%slotCount+1)+L" / "+to_wstring(slotCount):L"—",
@@ -514,6 +512,7 @@ void paint(){
     button(8,890,685,140,38,L"打开录音目录",!recording());
     text(28,750,1028,30,message,muted,14);
     }
+#endif
     BitBlt(target,0,0,area.right,area.bottom,dc,0,0,SRCCOPY);
     SelectObject(dc,old); DeleteObject(bm); DeleteDC(dc);
     EndPaint(win,&ps);
@@ -523,7 +522,8 @@ void guide(){
 #ifndef VOCO_SAMPLER
         L"连接前在 03 区选算法。声码器用吉他做载波，采样尾部自动 Freeze；采样变调沿用上一版。\n"
 #else
-        L"可直接使用内置音色。换音色请先断开声卡，点「导入 WAV」，试听后「应用到演奏」。\n"
+        L"发音可随时切换，下一次拨弦生效。原版使用四音区，字头增加原速辅音，清晰再扩至 18 音区。\n"
+        L"可直接使用内置音色。点「WAV 切片台」，拖动选区试听，回车加入切片，再点「应用到演奏」。\n"
 #endif
         L"① 吉他接声卡 INST / Hi-Z，戴耳机，先调低音量并关闭 Direct Monitor。\n"
         L"选择输入、输出和吉他所在的通道，点「连接声卡」。建议同一声卡，48 kHz。\n\n"
@@ -558,7 +558,14 @@ void chooseDir(){
 void action(int id){
 #ifdef VOCO_SAMPLER
     if(editor::visible){editor::action(id);return;}
-    if(id==90 && !live&&!playing&&!sim){editor::show(true);return;}
+    if(id>=60 && id<64)desk::menu(id-60);
+    if(id>=50 && id<=52 && !playing){
+        articulationMode=id-50;
+        message=wstring(articulationNames[articulationMode])+L"  ·  "+
+            (articulationMode==0?L"四音区基准":articulationMode==1?L"四音区 + 原速辅音":L"18 音区 + 原速辅音")+
+            L"。下一次拨弦生效。比较同一个字可先点「回到首字」。";
+    }
+    if(id==90 && !recording()&&!playing&&!sim){editor::show(true);return;}
 #else
     if(!live&&!playing&&!sim){
         if(id==42) choosePack();
@@ -620,6 +627,7 @@ LRESULT CALLBACK proc(HWND hwnd,UINT msg,WPARAM wp,LPARAM lp){
         SendMessageW(combos[3],CB_SETCURSEL,1,0);
 #endif
 #ifdef VOCO_SAMPLER
+        for(auto combo:combos) ShowWindow(combo,SW_HIDE);
         DragAcceptFiles(win,TRUE);
 #endif
         scan(); layout(); SetTimer(win,1,32,nullptr); return 0;
@@ -657,11 +665,16 @@ LRESULT CALLBACK proc(HWND hwnd,UINT msg,WPARAM wp,LPARAM lp){
         return 0;
     }
     case WM_LBUTTONUP:case WM_CAPTURECHANGED:
-        if(editor::visible) editor::mouse(msg,0,0);
+        if(editor::visible)editor::mouse(msg,int((GET_X_LPARAM(lp)-dx)/zoom),int((GET_Y_LPARAM(lp)-dy)/zoom));
         return 0;
+    case WM_MOUSEWHEEL:{
+        POINT point{GET_X_LPARAM(lp),GET_Y_LPARAM(lp)};
+        ScreenToClient(hwnd,&point);
+        if(editor::visible)editor::wheel(int((point.x-dx)/zoom),int((point.y-dy)/zoom),GET_WHEEL_DELTA_WPARAM(wp));
+        return 0;
+    }
     case WM_KEYDOWN:
-        if(editor::visible && wp=='Z' && (GetKeyState(VK_CONTROL)&0x8000)) editor::action(111);
-        if(editor::visible && wp==VK_ESCAPE) editor::action(100);
+        if(editor::visible && !(lp&(1L<<30)))editor::key(int(wp));
         return 0;
 #endif
     case WM_MOUSEMOVE:{

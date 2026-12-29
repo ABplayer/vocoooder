@@ -184,7 +184,27 @@ static Project reopen(const vector<uint8_t>& bytes){
     return p;
 }
 
-Project load(const filesystem::path& path,int gapMs){
+vector<Cut> selectRange(const Project& p,int a,int b,Selection mode,int gapMs){
+    if(a<0 || b>int(p.audio.size()) || b-a<minimum)
+        throw Error{L"选区至少需要 80 ms，请向外拖动两侧把手。"};
+    if(mode==Selection::DetectInside){
+        auto cuts=detect(Audio(p.audio.begin()+a,p.audio.begin()+b),gapMs);
+        for(auto& c:cuts){c.begin+=a;c.end+=a;c.center+=a;}
+        return cuts;
+    }
+    vector<Cut> cuts;
+    if(mode==Selection::ReplaceOverlaps){
+        for(auto& c:p.cuts) if(c.end<=a || c.begin>=b) cuts.push_back(c);
+    }
+    if(cuts.size()>=maxSlots) throw Error{L"已有 16 片，请删除一片或框选要替换的片段。"};
+    Cut c{a,b};
+    analyze(p.audio,c);
+    auto pos=lower_bound(cuts.begin(),cuts.end(),a,[](const Cut& x,int t){return x.begin<t;});
+    cuts.insert(pos,c);
+    return cuts;
+}
+
+Project load(const filesystem::path& path,int gapMs,bool manualFallback){
     ifstream in(path,ios::binary|ios::ate);
     auto size=in.tellg();
     if(size<12 || size>64*1024*1024) throw Error{L"文件无法读取或超过 64 MB。"};
@@ -248,7 +268,12 @@ Project load(const filesystem::path& path,int gapMs){
     // Remove DC and subsonic rumble before thresholding.
     float dc=0;
     for(float& a:p.audio){dc+=.0046f*(a-dc);a-=dc;}
-    p.cuts=detect(p.audio,gapMs);
+    try{p.cuts=detect(p.audio,gapMs);}
+    catch(const Error&){
+        if(!manualFallback) throw;
+        // Keep the full waveform for free selection, even for >16 words.
+        // An empty draft cannot be saved or applied.
+    }
     return p;
 }
 

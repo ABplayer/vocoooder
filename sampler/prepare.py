@@ -237,7 +237,7 @@ def source_clip(src, originals, i, info):
     assert len(speech)>=3840 and rms(speech)>1e-5
     return x.astype('f')/32768,speech
 
-def prepare(src,originals=None,reverse=False):
+def prepare(src,originals=None,reverse=False,desktop=False):
     meta=json.loads((src/'bank.json').read_text(encoding='utf8'))['slices']
     if len(meta)!=16:
         raise ValueError("Expected exactly 16 slices in bank.json")
@@ -251,7 +251,7 @@ def prepare(src,originals=None,reverse=False):
         profile=info.get("articulation","natural")
         if profile not in ("natural","nasal","sibilant"):
             raise ValueError(f"Unknown articulation for slice {i}")
-        # Prepare the same unpitched vowel only once for the four layers.
+        # Prepare the same unpitched vowel only once for all layers.
         duration = min(1.6, max(1., .205 * SR / len(x)))
         speech = raw.astype('f')
         if duration > 1:
@@ -269,7 +269,19 @@ def prepare(src,originals=None,reverse=False):
              for _,raw,_,profile,*_ in items]
     regions=[]
     pos=sum(map(len,samples))
-    for key in [43,55,67,79]:
+    # Desktop keeps the four original roots and fills the gaps. Raw attacks
+    # are separate from the baseline onset so A/B shares the exact same PCM.
+    roots = list(range(37, 89, 3)) if desktop else [43,55,67,79]
+    attacks = []
+    if desktop:
+        for x,raw,root,profile,duration,_,center in items:
+            a = raw[:min(5760, len(x))]
+            a = a / max(1e-6, np.max(abs(a)))
+            anchor = min(len(a), round(center / duration))
+            attacks.append('{%d,%d,%d,%.6ff}' % (pos,len(a),anchor,root))
+            samples.append(np.round(a * 32767).astype(np.int16))
+            pos += len(a)
+    for key in roots:
         layer=[]
         hz = 440 * 2**((key - 69) / 12)
         for x, _, root, profile, duration, speech, center in items:
@@ -295,22 +307,28 @@ def prepare(src,originals=None,reverse=False):
             samples.append(np.round(y*32767).astype(np.int16))
             pos+=len(y)
         regions.append('{'+',\n'.join(layer)+'}')
-    if pos>1600000:
+    if not desktop and pos>1600000:
         raise ValueError('Bank exceeds Seed3 sample storage. Use shorter clips.')
     out=p.Path('build')
     out.mkdir(exist_ok=True)
-    with (out/'bank.cpp').open('w') as f:
-        f.write('#include "bank.h"\nnamespace fixed {\nconst Clip clips[4][16]={\n')
+    name = 'desktop-bank.cpp' if desktop else 'bank.cpp'
+    with (out/(name+'.tmp')).open('w') as f:
+        f.write('#include "bank.h"\nnamespace fixed {\n')
+        if desktop:
+            f.write('const Attack attacks[16]={'+',\n'.join(attacks)+'};\n')
+        f.write('const Clip clips[%d][16]={\n' % len(roots))
         f.write(',\n'.join(regions)+'};\nconst int frames='+str(pos)+';\nconst int16_t pcm[]={\n')
         data=np.concatenate(samples)
         for j in range(0,pos,32):
             f.write(','.join(map(str,data[j:j+32]))+',\n')
         f.write('};\n}\n')
+    (out/(name+'.tmp')).replace(out/name)
     print(pos,'samples',pos*2,'bytes')
 if __name__=='__main__':
     parser=argparse.ArgumentParser(description=__doc__)
     parser.add_argument("src",type=p.Path)
     parser.add_argument("originals",type=p.Path,nargs="?")
     parser.add_argument("--reverse",action="store_true",help="Reverse the order of the 16 slots")
+    parser.add_argument("--desktop",action="store_true",help="Build the 18-zone Windows bank with independent consonants")
     args=parser.parse_args()
-    prepare(args.src,args.originals,args.reverse)
+    prepare(args.src,args.originals,args.reverse,args.desktop)

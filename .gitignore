@@ -44,3 +44,10 @@ private/
 
 # Private desktop projects include the imported mono recording.
 *.vcs
+
+# SiFli SCons build includes the local bank, maps and flash images.
+/hardware/sifli/project/build_*/
+/hardware/sifli/project/.sconsign*
+/hardware/sifli/project/.config
+/hardware/sifli/project/rtconfig.h
+/hardware/sifli/project/cconfig.h

@@ -19,7 +19,24 @@ sampler/build/test: sampler/test.cpp sampler/build/bank.cpp sampler/player.h sam
 sampler-test: sampler/build/test
 	$< </dev/null
 
-windows: sampler/build/bank.cpp
+sampler/build/desktop-bank.cpp:
+	@if test -f sampler/build/bank.cpp; then echo "Windows uses a separate bank. Creating synthetic desktop fixtures. For private audio run prepare.py --desktop with your inputs."; fi
+	$(MAKE) desktop-fixtures
+
+.PHONY: desktop-fixtures
+desktop-fixtures:
+	@test ! -f sampler/build/desktop-bank.cpp || (echo "Desktop bank already present, keeping it"; exit 1)
+	python desktop/fixtures.py
+	cd sampler && python prepare.py ../desktop/build/fixtures --desktop
+
+sampler/build/desktop-test: sampler/test.cpp sampler/build/desktop-bank.cpp sampler/player.h sampler/articulation.h sampler/bank.h dsp/input.h dsp/vocoder.h $(wildcard sampler/third_party/bellows/*.h sampler/third_party/bellows/*/*.h)
+	$(CXX) $(CXXFLAGS) -DVOCO_SAMPLER -Isampler -Isampler/third_party sampler/test.cpp sampler/build/desktop-bank.cpp -o $@
+
+.PHONY: desktop-test
+desktop-test: sampler/build/desktop-test
+	$< </dev/null
+
+windows: sampler/build/desktop-bank.cpp
 	$(MAKE) -C sampler -f windows.mk
 
 seed3: sampler/build/bank.cpp
@@ -31,3 +48,15 @@ workbench:
 .PHONY: slice-test
 slice-test:
 	$(MAKE) -C sampler -f slice-test.mk check
+
+# SiFli-SDK's Python environment differs from the bank preparation venv.
+NANO_BOARD := sf32lb52-nano_n16r16_hcpu
+NANO_DIR := hardware/sifli
+.PHONY: nano nano-test
+nano: sampler/build/bank.cpp
+	cd $(NANO_DIR)/project && scons --board=$(NANO_BOARD) -j4
+	python $(NANO_DIR)/check_image.py $(NANO_DIR)/project/build_$(NANO_BOARD)
+
+nano-test: sampler/build/bank.cpp
+	$(CXX) $(CXXFLAGS) -Isampler -Isampler/third_party -I$(NANO_DIR)/src $(NANO_DIR)/test.cpp $(NANO_DIR)/src/engine.cpp sampler/build/bank.cpp -o sampler/build/nano-test
+	sampler/build/nano-test

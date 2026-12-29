@@ -48,6 +48,7 @@ em{color:#ffac8d;font-style:normal}a{color:#93efb3}header strong{color:white}
         else html<<"<p><b>采样变调 · TD-PSOLA</b>　自动续音介入约 "<<rescueFrames/double(SR)<<" 秒，按 5 ms 块统计。正常的元音循环不计入。详情见 metrics.csv 的 rescue_active 列。</p>";
 #else
         html<<"<p><b>单音采样器 · Bellows MPM</b>　字头会在音高确认前先响。下图显示元音的播放目标音高。metrics.csv 中 head_wait_ms、vowel_wait_ms 分别为检测到拨弦后等待字头、元音的毫秒数，不含声卡延迟。</p>";
+        html<<"<p>articulation_mode 记录拨弦时的发音档位（0 原版、1 字头、2 清晰）。zone_midi 为播放音区的 MIDI 根音，空闲为 −1。detail_end_ms 为原速辅音层计划结束位置，停弦或下一次拨弦可提前结束。</p>";
 #endif
         if(dropped) html<<"<em>录音队列溢出，文件可能有缺口。</em>";
         html<<"<p>48 kHz · 24 bit · 单声道。三轨同步，使用相同的线性刻度。浅色外层为每列峰值，实色内层为同期均方根电平（RMS）。图形显示电平包络，无法用来判断单个周期的波形。试听前请调低音量。</p>";
