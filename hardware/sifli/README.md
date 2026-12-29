@@ -1,4 +1,6 @@
-# Vocoooder · 思澈 Nano 首轮试机
+# Vocoooder · 思澈 Nano A0 四音区对照
+
+> 新版请先读 [A1 清晰档与刷机说明](A1.md)。A1 的分区和文件不同，本页的三个文件只适用于 A0。
 
 **只适用 SF32LB52-DevKit-Nano R16N16 V1.0.0**，主芯片 SF32LB52JUD6，16 MB PSRAM 和 16 MB NOR。请核对板型，N4、A128R16、黄山派、Seed3 均不能用此镜像。开发目标是单音、无屏、纯效果、独立启动。本台架使用四音区，对照 Windows beta2.8.1「原版」。[清晰档基准](../../sampler/CLARITY.md)用于后续 18 音区移植。
 

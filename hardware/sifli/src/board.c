@@ -19,6 +19,12 @@ _Static_assert(CFG_AUDIO_RECORD_PIPE_SIZE == VOCO_BLOCK * sizeof(int16_t), "Unex
 #define STR1(x) #x
 #define STR(x) STR1(x)
 
+#ifdef VOCO_PCM16
+#define PROFILE "A1 clarity18"
+#else
+#define PROFILE "A0 original4"
+#endif
+
 static float bank_storage[VOCO_CAPACITY] L2_RET_BSS_SECT(voco_bank);
 static struct stream audio;
 static struct voco_status snapshot;
@@ -99,8 +105,9 @@ static int voco(int argc, char **argv) {
     if (argc == 2 && !strcmp(argv[1], "demo")) cmd = VOCO_DEMO;
     else if (argc == 2 && !strcmp(argv[1], "home")) cmd = VOCO_HOME;
     else if (argc == 2 && !strcmp(argv[1], "stop")) cmd = VOCO_STOP;
+    else if (argc == 2 && !strcmp(argv[1], "clear")) cmd = VOCO_CLEAR;
     else if (argc != 1) {
-        rt_kprintf("voco [demo|stop|home]\n");
+        rt_kprintf("voco [demo|stop|home|clear]\n");
         return -1;
     }
 
@@ -110,6 +117,7 @@ static int voco(int argc, char **argv) {
     if (s.ready && cmd != VOCO_RUN) request = cmd;
     rt_hw_interrupt_enable(irq);
     if (!s.ready) rt_kprintf("voco not ready\n");
+    rt_kprintf("profile=" PROFILE " ready=%u\n",s.ready);
     rt_kprintf("rx=%u tx=%u rendered=%u bad=%u rx_drop=%u tx_empty=%u tx_drop=%u\n",
                s.rx, s.tx, s.rendered, s.bad_size, s.rx_replaced, s.tx_empty, s.tx_replaced);
     rt_kprintf("max_cycles=%u budget=%u late=%u in_peak=%u in_clip=%u out_peak=%u\n",
@@ -122,14 +130,18 @@ MSH_CMD_EXPORT(voco, Vocoooder status or demo stop home);
 
 static int run(void) {
     int frames = voco_init(bank_storage);
-    if (!frames) return -1;
+    if (!frames) {
+        rt_kprintf("voco " PROFILE " invalid bank, audio disabled.\n");
+        return -1;
+    }
     uint32_t clock = HAL_RCC_GetHCLKFreq(CORE_ID_HCPU);
     if (!HAL_DBG_DWT_IsInit()) HAL_DBG_DWT_Init();
     budget = clock / (VOCO_RATE / VOCO_BLOCK);
-    rt_kprintf("voco " STR(VOCO_BUILD) " R16N16 bank=%d clock=%u 48000Hz mono 160 frames\n",
+    rt_kprintf("voco " STR(VOCO_BUILD) " R16N16 " PROFILE " bank=%d clock=%u 48000Hz mono 160 frames\n",
                frames, clock);
     if (start_audio()) return -1;
     struct voco_status state = {0};
+    struct home_key key = {0};
     unsigned flash = 0, previous = 0, last_tx = 0, stalled = 0;
     while (1) {
         if (rt_sem_take(&input_ready, rt_tick_from_millisecond(250)) != RT_EOK)
@@ -139,6 +151,14 @@ static int run(void) {
         enum voco_command cmd = request;
         request = VOCO_RUN;
         rt_hw_interrupt_enable(irq);
+
+        if (cmd == VOCO_CLEAR) {
+            irq = rt_hw_interrupt_disable();
+            audio.stats.worst_cycles = audio.stats.late = 0;
+            rt_hw_interrupt_enable(irq);
+        }
+        if (home_event(&key, rt_pin_read(BSP_KEY2_PIN) == PIN_HIGH) &&
+            cmd == VOCO_RUN && !state.demo) cmd = VOCO_HOME;
 
         // Discard the analogue power-up transient before advancing the sequence.
         if (audio.stats.ready) voco_process(input, output, cmd, &state);
@@ -166,6 +186,8 @@ static int run(void) {
 int main(void) {
     HAL_PIN_Set(PAD_PA31, GPIO_A31, PIN_NOPULL, 1);
     HAL_PIN_Set(PAD_PA32, GPIO_A32, PIN_NOPULL, 1);
+    HAL_PIN_Set(PAD_PA33, GPIO_A33, PIN_PULLDOWN, 1);
+    rt_pin_mode(BSP_KEY2_PIN, PIN_MODE_INPUT_PULLDOWN);
     rt_pin_mode(31, PIN_MODE_OUTPUT);
     rt_pin_mode(32, PIN_MODE_OUTPUT);
     rt_pin_write(31, PIN_HIGH);

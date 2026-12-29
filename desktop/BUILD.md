@@ -2,7 +2,7 @@
 
 [项目首页](../README.md) · [版本迁移](../CHANGELOG.md) · [使用说明](使用说明.txt) · [第三方许可](../THIRD_PARTY.md)
 
-两种 Windows 程序共用声卡接口、录音和报告模块。打开后看窗口顶部的「演奏台」或「实验工作台」即可区分。两者都从根目录的 [VERSION](../VERSION) 读取构建版本。本版为 `beta2.8.1`。硬件移植以[清晰档](../sampler/CLARITY.md)为目标。现有 [Nano 台架](../hardware/sifli/README.md)和 [Seed3 台架](../hardware/README.md)均用「原版」对照。报告和 CSV 保留完整版本字符串，Windows 数字字段为 `2.8.1.0`。
+两种 Windows 程序共用声卡接口、录音和报告模块。打开后看窗口顶部的「演奏台」或「实验工作台」即可区分。两者都从根目录的 [VERSION](../VERSION) 读取构建版本。本版为 `beta2.8.1`。硬件移植以[清晰档](../sampler/CLARITY.md)为目标。[Nano A1](../hardware/sifli/A1.md)使用清晰档。[Nano A0](../hardware/sifli/README.md)和 [Seed3 台架](../hardware/README.md)均用「原版」对照。报告和 CSV 保留完整版本字符串，Windows 数字字段为 `2.8.1.0`。
 
 ## 单音采样器
 

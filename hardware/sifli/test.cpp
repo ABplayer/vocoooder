@@ -7,6 +7,14 @@
 
 // Host simulation of the single pending input and two queued output halves.
 static void test_dma() {
+    home_key key{};
+    for(int i=0;i<30;i++) assert(!home_event(&key,1));
+    for(int i=0;i<6;i++) assert(!home_event(&key,0));
+    for(int i=0;i<5;i++) assert(!home_event(&key,1));
+    assert(!home_event(&key,0));
+    for(int i=0;i<5;i++) assert(!home_event(&key,1));
+    assert(home_event(&key,1));
+    for(int i=0;i<60;i++) assert(!home_event(&key,1));
     stream s{};
     int16_t a[VOCO_BLOCK]{}, b[VOCO_BLOCK]{}, c[VOCO_BLOCK]{}, out[VOCO_BLOCK]{};
     a[0] = 1; b[0] = 2; c[0] = 3;
@@ -37,6 +45,8 @@ static void test_demo() {
     assert(status.input_peak == 32768 && status.input_clips == 1);
     for (auto v : y) assert(!v);
     x[0] = 0;
+    voco_process(x, y, VOCO_CLEAR, &status);
+    assert(!status.input_peak && !status.input_clips && !status.output_peak);
     for (int i = 0; i < 17 * VOCO_RATE / 2 / VOCO_BLOCK; ++i) {
         voco_process(x, y, i ? VOCO_RUN : VOCO_DEMO, &status);
         assert(status.demo);
@@ -54,6 +64,46 @@ static void test_demo() {
     assert(!status.demo && !status.slot);
 }
 
+#ifdef VOCO_PCM16
+#include "stimulus.h"
+#include "voice_bank.h"
+#include <fstream>
+int main(int argc,char** argv){
+    test_dma();
+    assert(argc==3 || argc==4);
+    std::ifstream f(argv[1],std::ios::binary|std::ios::ate);
+    assert(f && f.tellg()>0 && f.tellg()<=a1::capacity);
+    uint32_t n=f.tellg();
+    std::vector<uint32_t> image((n+3)/4);
+    f.seekg(0);
+    assert(f.read(reinterpret_cast<char*>(image.data()),n));
+    std::vector<float> bank(VOCO_CAPACITY);
+    auto init=[&](){return voco_bind_image(bank.data(),image.data(),n);};
+    assert(!voco_bind_image(bank.data(),image.data(),n-1));
+    image[0]^=1; assert(!init()); image[0]^=1;
+    image[n/4-1]^=1; assert(!init()); image[n/4-1]^=1;
+    assert(init()>0);
+    test_demo();
+    assert(init()>0);
+    std::ifstream ref(argv[2],std::ios::binary);
+    int16_t x[480], y[480], expected[480];
+    uint32_t events[2];
+    voco_status s{};
+    int blocks=0;
+    while(source_block(x,blocks,argc==4)) {
+        for(int j=0;j<480;j+=VOCO_BLOCK) voco_process(x+j,y+j,VOCO_RUN,&s);
+        assert(ref.read(reinterpret_cast<char*>(expected),sizeof expected));
+        assert(ref.read(reinterpret_cast<char*>(events),sizeof events));
+        assert(!std::memcmp(y,expected,sizeof y));
+        assert(events[0]==s.picks && events[1]==s.vowels);
+        ++blocks;
+    }
+    assert(!std::ferror(stdin) && blocks && ref.peek()==EOF);
+    if(argc==3) assert(s.vowels==20);
+    std::printf("A1 DMA, bank, demo 17->1, desktop PCM16 + events identical: %d frames, %u vowels\n",
+                blocks*480,s.vowels);
+}
+#else
 int main(int argc, char **) {
     test_dma();
     std::vector<float> bank(VOCO_CAPACITY);
@@ -97,3 +147,4 @@ int main(int argc, char **) {
     std::printf("DMA, wet-only, demo 17 -> 1 OK. Reference: %u frames, %u vowels\n",
                 frames, status.vowels);
 }
+#endif

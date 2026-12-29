@@ -5,6 +5,20 @@
 
 // Single core. The IRQ owns one side of each transfer. The worker calls
 // take_input / submit_output with local interrupts masked, never during DSP.
+// KEY2 is sampled once per 160-frame block. Require 20 ms stable on each
+// edge. A key held through startup cannot trigger until first released.
+struct home_key { unsigned stable, armed; };
+static inline int home_event(struct home_key *key, int pressed) {
+    if (!!pressed != !!key->armed) {
+        key->stable = 0;
+        return 0;
+    }
+    if (++key->stable < 6) return 0;
+    key->stable = 0;
+    key->armed = !key->armed;
+    return !!pressed;
+}
+
 struct stream_stats {
     uint32_t rx, tx, rx_replaced, bad_size, tx_empty, tx_replaced;
     uint32_t rendered, worst_cycles, late, ready;

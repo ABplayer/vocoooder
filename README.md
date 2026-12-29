@@ -6,14 +6,14 @@
 
 **Windows 支持直接在波形上框选和试听。** 拖入 WAV，拖动选区后松手试听。按回车加入切片，或点「只取这段」保留单个音节。可以先试听 220 Hz 效果再决定。演奏台保留原版、字头和清晰三档，详见[发音对照](sampler/CLARITY.md)。
 
-**硬件首轮验证采用思澈 SF32LB52-DevKit-Nano R16N16。** 现有 Nano 与备用 Seed3 固件仍使用四音区，用 Windows 的「原版」档做台架对照。18 音区移植尚未上板。两块板都使用单音输入和纯效果输出。Nano 固件已交叉编译，实板引导、音频电平、最坏回调耗时和延迟待测。
+**硬件试机采用思澈 SF32LB52-DevKit-Nano R16N16。** [A1 清晰档](hardware/sifli/A1.md)新增独立 NOR 音色区与 [KiCad 直插音频板](hardware/analog-a1/README.md)。已交叉编译和主机回放，实板待测。A0 与 Seed3 保留四音区用于对照。A1 与 A0 的分区不同，刷写前请备份。
 
-[思澈 Nano 接线与试机](hardware/sifli/README.md) · [Seed3 台架](hardware/README.md) · [开发路线](STATUS.md) · [版本变更](CHANGELOG.md) · [Windows 构建](desktop/BUILD.md) · [第三方许可](THIRD_PARTY.md)
+[Nano A0 对照](hardware/sifli/README.md) · [Seed3 台架](hardware/README.md) · [开发路线](STATUS.md) · [版本变更](CHANGELOG.md) · [Windows 构建](desktop/BUILD.md) · [第三方许可](THIRD_PARTY.md)
 
 ## 先在台架上验证
 
 1. 确认板型。Nano 的固件、接线和下载方式独立于 Seed3。首次只用 USB 数据线供电，暂不接琴和音箱。
-2. 按 [Nano 指南](hardware/sifli/README.md)备份和刷写。用 `voco demo` 检查 17 次触发、首片回绕和处理耗时。
+2. 按 [Nano A1 指南](hardware/sifli/A1.md)备份和刷写。确认 A1 会重新划分存储空间，旧文件系统和升级区将失效。用 `voco demo` 检查 17 次触发、首片回绕和处理耗时。
 3. 断电接入差分转单端输出级与高阻吉他前级。从低电平线路信号开始，录回板端声音与电脑端对照。
 
 ## 用自己的 WAV 试弹
@@ -25,7 +25,7 @@ Windows 主线支持本地导入。先读或唱 3 个清晰分开的字，每字
 | 你想做什么 | 入口 | 音色来源 |
 | --- | --- | --- |
 | 接声卡试弹，调整咬字、延音和快弹响应 | [Windows 单音采样器](sampler/README.md#电脑试弹) | 内置 16 片或本地 WAV / VCS 工程 1–16 片，4 或 18 个音区 |
-| 验证低成本无屏原型 | [思澈 Nano](hardware/sifli/README.md) | 编译时写入的 16 片，板上 ADC、DAC，实板待测 |
+| 验证低成本无屏原型 | [Nano A1](hardware/sifli/A1.md) · [手焊模拟板](hardware/analog-a1/README.md) | 16 片、18 音区，独立音色分区，板载 ADC、DAC，实板待测 |
 | 复测备用核心板 | [Seed3 台架验证](hardware/README.md) | 共用播放器，使用编译时写入的 16 片，实板待测 |
 | 导入 WAV、拖动边界和试听切片 | [浏览器编辑器](web/README.md) | 在本地导出 VCB1 包 |
 | 试用 VCB1、24 频带声码器或 TD-PSOLA | [Windows 实验工作台](desktop/BUILD.md#实验工作台) | 支持运行时导入 1–64 片 |

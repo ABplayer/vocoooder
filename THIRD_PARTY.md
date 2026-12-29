@@ -30,3 +30,7 @@
 - [SiFli-SDK 5b8ac5d](https://github.com/OpenSiFli/SiFli-SDK/tree/5b8ac5d71be828e42d626174420aa57706da2137) 的顶层 [Apache-2.0 许可](https://github.com/OpenSiFli/SiFli-SDK/blob/5b8ac5d71be828e42d626174420aa57706da2137/LICENSE)及各组件的许可分别适用。RT-Thread、HAL、CMSIS、引导及芯片补丁由开发者本地获取。项目使用 SDK 接口，板级初始化参考官方 [AUDPRC 录放例程](https://github.com/OpenSiFli/SiFli-SDK/tree/5b8ac5d71be828e42d626174420aa57706da2137/example/rt_device/audprc)，DMA 回调语义依据 [drv_audprc.c](https://github.com/OpenSiFli/SiFli-SDK/blob/5b8ac5d71be828e42d626174420aa57706da2137/rtos/rtthread/bsp/sifli/drivers/drv_audprc.c)。本仓库不收录厂商 SDK 或示例源码。
 - 电脑辅助工具以独立进程调用 [OpenSiFli/sftool 0.2.7](https://github.com/OpenSiFli/sftool/releases/tag/0.2.7)，按 SDK 清单校验厂商 Windows 压缩包。sftool 使用 [Apache-2.0](https://github.com/OpenSiFli/sftool/blob/0.2.7/LICENSE)，请保留相应声明。
 - 目前仅供本地开发验证。与 Seed3 相同，项目 GPL-2.0-only 与 Apache-2.0 的许可兼容问题尚未解决，不能将链接了 SDK 的固件直接作为公开发行物。个人音色库、引导程序、工具二进制和组合镜像均不提交，勿将私人试机包上传到公开仓库。
+
+## A1 模拟板
+
+原理图符号和 PCB 封装取自 [KiCad 标准库](https://www.kicad.org/libraries/license/)，按 CC BY-SA 4.0 及其电子设计例外使用。A1 电路与布线是本项目设计。

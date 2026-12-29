@@ -95,11 +95,17 @@ static void flash(const string &port) {
     std::cout << "\n即将覆盖 " << port << " 上的启动表、引导程序和应用。\n"
               << "请先备份，确认实物为 SF32LB52-DevKit-Nano R16N16，断开音箱。\n"
               << "工具不能自动识别板型。N4、Seed3 和其他板型请取消。\n";
+#if HAS_BANK
+    std::cout << "A1 还会重划 16 MiB NOR 并写入音色，原有文件系统和升级区将失效。\n";
+#endif
     if (ask("输入 R16N16 确认写入，其他输入取消 > ") != "R16N16") return;
     if (!check_files()) return;
     const auto rc = _spawnl(_P_WAIT, ".\\sftool.exe", "sftool.exe", "-p", port.c_str(),
         "-c", "SF32LB52", "-m", "nor", "write_flash", "--verify",
         "bootloader/output/bootloader.bin@0x12010000", "output/main.bin@0x12020000",
+#if HAS_BANK
+        "voice.bin@0x12300000",
+#endif
         "ftab.bin@0x12000000", nullptr);
     std::cout << (rc ? "写入或校验失败，检查串口和上方日志。\n" :
         "写入和校验完成。重新上电，确认 LED2 常亮，再进诊断。\n");
@@ -151,13 +157,14 @@ static void monitor(const string &port) {
     for (;;) {
         if (exchange_line(h,"voco").find("rx=")==string::npos)
             std::cout << "未读到状态。请检查端口、供电、固件和 RTS 设置。\n";
-        string option = ask("[1] 刷新  [2] 17 次自检（会发声）  [3] 停止自检  [4] 回首片  [0] 返回 > ");
+        string option = ask("[1] 刷新  [2] 17 次自检（会发声）  [3] 停止自检  [4] 回首片  [5] 清峰值与超时  [0] 返回 > ");
         if (option=="0") break;
         if (option=="2") {
             if (ask("调低监听音量，输入 Y 开始 8.5 秒自检 > ")=="Y")
                 exchange_line(h,"voco demo");
         } else if (option=="3") exchange_line(h,"voco stop");
         else if (option=="4") exchange_line(h,"voco home");
+        else if (option=="5") exchange_line(h,"voco clear");
         Sleep(80);
     }
     CloseHandle(h);

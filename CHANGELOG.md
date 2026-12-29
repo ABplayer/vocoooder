@@ -2,6 +2,11 @@
 
 当前项目版本由 [VERSION](VERSION) 定义。Windows 采样器、Nano 与 Seed3 应用和实验工作台共用版本号。硬件验证进度单独记录在[开发路线](STATUS.md)。
 
+## 硬件试验 A1 · 沿用 beta2.8.1 声音基准
+
+- [Nano 清晰档](hardware/sifli/A1.md) 增加独立音色分区、KEY2 回首字、清除峰值和双实现对照测试。
+- [模拟板 A1](hardware/analog-a1/README.md) 增加 KiCad 双层板和前后级小信号检查。待上板及手焊验证。
+
 ## beta2.8.1 · 冻结清晰档，更新 Windows 波形选区与试听
 
 - 确定 Windows「清晰」档为硬件移植的[声音基准](sampler/CLARITY.md)。新增 17 次合成拨弦的 120 帧与 160 帧分块对照。当前 Nano 和 Seed3 台架仍使用四音区，板端「清晰」档尚待移植。

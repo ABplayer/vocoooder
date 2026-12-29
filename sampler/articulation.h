@@ -9,6 +9,15 @@ namespace fixed {
 // Prepared before the device starts. Keep only the bright, weakly periodic
 // component of the source, never a second full-range voice at the source pitch.
 struct Consonant {
+#ifdef VOCO_PCM16
+    // The host has already calculated the unpitched layer.
+    struct {
+        const float* ptr;
+        int count;
+        int size() const { return count; }
+        float operator[](int i) const { return ptr[i]; }
+    } samples{};
+#else
     std::vector<float> samples;
     void prepare(const float* data,const Attack& a){
         const int n=a.length, frame=240;
@@ -64,6 +73,7 @@ struct Consonant {
             samples[i]=std::clamp(high[i]*gain*w,-.32f,.32f)*fade;
         }
     }
+#endif
 };
 
 inline int chooseLayer(float hz,int style){

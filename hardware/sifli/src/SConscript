@@ -2,12 +2,19 @@
 from pathlib import Path
 from building import DefineGroup, GetCurrentDir
 
+Import("clarity")
 root = Path(GetCurrentDir()).parents[2]
 sampler = root / "sampler"
 version = (root / "VERSION").read_text(encoding="ascii").strip()
-if not (sampler / "build" / "bank.cpp").is_file():
+if not clarity and not (sampler / "build" / "bank.cpp").is_file():
     raise RuntimeError("Run make sampler-test at the repository root first")
-objects = DefineGroup("Vocoooder", [File(f) for f in ("board.c", "engine.cpp", "builtin.cpp")],
+sources = ["board.c", "engine.cpp"]
+defines = [("VOCO_BUILD", version)]
+if clarity:
+    defines += ["VOCO_SAMPLER", "VOCO_PCM16"]
+else:
+    sources += ["builtin.cpp"]
+objects = DefineGroup("Vocoooder", [File(f) for f in sources],
                       depend=[""], LOCAL_CPPPATH=[str(sampler), str(sampler / "third_party")],
-                      LOCAL_CPPDEFINES=[("VOCO_BUILD", version)], LOCAL_CCFLAGS=" -O3")
+                      LOCAL_CPPDEFINES=defines, LOCAL_CCFLAGS=" -O3")
 Return("objects")
