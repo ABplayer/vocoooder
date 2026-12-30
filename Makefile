@@ -60,3 +60,30 @@ nano: sampler/build/bank.cpp
 nano-test: sampler/build/bank.cpp
 	$(CXX) $(CXXFLAGS) -Isampler -Isampler/third_party -I$(NANO_DIR)/src $(NANO_DIR)/test.cpp $(NANO_DIR)/src/engine.cpp sampler/build/bank.cpp -o sampler/build/nano-test
 	sampler/build/nano-test
+
+# A1 has its own flash map. Preserve the original four-zone bench target.
+A1FLAGS = $(CXXFLAGS) -DVOCO_SAMPLER -Isampler -Isampler/third_party -I$(NANO_DIR)/src
+A1DIR = $(NANO_DIR)/clarity/build_$(NANO_BOARD)
+.PHONY: nano-a1 nano-a1-test
+sampler/build/a1-export: $(NANO_DIR)/pack.cpp $(NANO_DIR)/src/voice_bank.h sampler/build/desktop-bank.cpp sampler/bank.h sampler/articulation.h
+	$(CXX) $(A1FLAGS) $< sampler/build/desktop-bank.cpp -o $@
+
+sampler/build/a1.bin: sampler/build/a1-export
+	$< $@.part
+	mv $@.part $@
+
+nano-a1-test: sampler/build/a1.bin
+	$(CXX) $(A1FLAGS) -DVOCO_PCM16 $(NANO_DIR)/test.cpp $(NANO_DIR)/src/engine.cpp -o sampler/build/a1-test
+	$(CXX) $(A1FLAGS) $(NANO_DIR)/reference.cpp sampler/build/desktop-bank.cpp -o sampler/build/a1-reference
+	sampler/build/a1-reference >sampler/build/a1-reference.raw
+	sampler/build/a1-test $< sampler/build/a1-reference.raw
+
+nano-a1: sampler/build/a1.bin
+	cd $(NANO_DIR)/clarity && scons --board=$(NANO_BOARD) -j4
+	cp $< $(A1DIR)/voice.bin
+	python $(NANO_DIR)/check_image.py $(A1DIR)
+
+.PHONY: example
+example: sampler/build/example
+sampler/build/example: examples/play.cpp sampler/build/desktop-bank.cpp sampler/player.h sampler/bank.h sampler/articulation.h dsp/input.h $(wildcard sampler/third_party/bellows/*.h sampler/third_party/bellows/*/*.h)
+	$(CXX) $(CXXFLAGS) -DVOCO_SAMPLER -Isampler -Isampler/third_party $< sampler/build/desktop-bank.cpp -o $@

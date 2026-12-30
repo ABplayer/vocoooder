@@ -1,5 +1,7 @@
 # 离线原型与自动切片
 
+保留早期对照实验。当前单音播放器从 [C++ 示例](../examples/README.md) 开始，直接试弹请看 [Windows](../desktop/BUILD.md) 或 [macOS](../macos/README.md)。
+
 [项目首页](../README.md) · [主线采样器](../sampler/README.md) · [实验工作台](../desktop/BUILD.md)
 
 以下工具用于算法验证。所有命令在仓库根目录执行。早期[企划书](../proposal.html)保留作设计背景，当前硬件与实现状态请看[开发路线](../STATUS.md)。

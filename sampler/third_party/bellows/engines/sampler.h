@@ -56,6 +56,16 @@
 
 namespace bellows {
 
+// Vocoooder A1: convert only the four samples used by the interpolator.
+// The normal desktop and Seed3 representations remain float.
+#ifdef VOCO_PCM16
+using ZoneSample = int16_t;
+inline float ZoneFloat(ZoneSample v) { return v / 32768.f; }
+#else
+using ZoneSample = float;
+inline float ZoneFloat(ZoneSample v) { return v; }
+#endif
+
 enum class LoopMode : uint8_t { kNone = 0, kLoop = 1, kLoopRelease = 2 };
 
 /* Zone amplitude envelope, times in seconds, sustain 0..1 linear. */
@@ -69,8 +79,8 @@ struct SampleZoneEnv {
  * are `frames` long. Loop points are frames, and a float holds them exactly
  * up to 2^24 (six minutes at 44.1 kHz). */
 struct SampleZone {
-  const float* data = nullptr;
-  const float* data_r = nullptr;
+  const ZoneSample* data = nullptr;
+  const ZoneSample* data_r = nullptr;
   uint32_t frames = 0;
   real sample_rate = 44100.0_r;
   real root_key = 60.0_r;
@@ -366,8 +376,8 @@ class Sampler {
     for (auto& lay : layers_) {
       if (!lay.playing || !lay.zone) continue;
       const SampleZone& zone = *lay.zone;
-      const float* data = zone.data;
-      const float* data_r = lay.stereo ? zone.data_r : data;
+      const ZoneSample* data = zone.data;
+      const ZoneSample* data_r = lay.stereo ? zone.data_r : data;
       const uint32_t frames = zone.frames;
       const Pos rate = lay.rate;
       const Pos xf_start = lay.loop_end - lay.xf_fixed;
@@ -475,27 +485,27 @@ class Sampler {
    * the edges. The TypeScript clamps y0 only below and y2, y3 only above,
    * because the positions it reaches cannot leave the data any other way;
    * both ends are clamped here so a bad zone cannot read out of bounds. */
-  static real ReadCubic(const float* d, uint32_t frames, int64_t pos) {
+  static real ReadCubic(const ZoneSample* d, uint32_t frames, int64_t pos) {
     const int64_t i = pos >> 32;
     const real t = static_cast<real>(static_cast<uint32_t>(pos)) * kPhaseToUnit;
     const int64_t last = static_cast<int64_t>(frames) - 1;
-    const real y0 = d[Edge(i - 1, last)];
-    const real y1 = d[Edge(i, last)];
-    const real y2 = d[Edge(i + 1, last)];
-    const real y3 = d[Edge(i + 2, last)];
+    const real y0 = ZoneFloat(d[Edge(i - 1, last)]);
+    const real y1 = ZoneFloat(d[Edge(i, last)]);
+    const real y2 = ZoneFloat(d[Edge(i + 1, last)]);
+    const real y3 = ZoneFloat(d[Edge(i + 2, last)]);
     return y1 + 0.5_r * t * (y2 - y0 + t * (2.0_r * y0 - 5.0_r * y1 + 4.0_r * y2 - y3 + t * (3.0_r * (y1 - y2) + y3 - y0)));
   }
 
   /* the double build's readCubic: the JS floor and fraction of a double position */
-  static real ReadCubic(const float* d, uint32_t frames, double pos) {
+  static real ReadCubic(const ZoneSample* d, uint32_t frames, double pos) {
     const double fi = floor(pos);
     const real t = static_cast<real>(pos - fi);
     const int64_t i = fi >= -1.0e9 && fi <= 1.0e9 ? static_cast<int64_t>(fi) : 0;
     const int64_t last = static_cast<int64_t>(frames) - 1;
-    const real y0 = d[Edge(i - 1, last)];
-    const real y1 = d[Edge(i, last)];
-    const real y2 = d[Edge(i + 1, last)];
-    const real y3 = d[Edge(i + 2, last)];
+    const real y0 = ZoneFloat(d[Edge(i - 1, last)]);
+    const real y1 = ZoneFloat(d[Edge(i, last)]);
+    const real y2 = ZoneFloat(d[Edge(i + 1, last)]);
+    const real y3 = ZoneFloat(d[Edge(i + 2, last)]);
     return y1 + 0.5_r * t * (y2 - y0 + t * (2.0_r * y0 - 5.0_r * y1 + 4.0_r * y2 - y3 + t * (3.0_r * (y1 - y2) + y3 - y0)));
   }
 

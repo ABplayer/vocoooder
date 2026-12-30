@@ -51,3 +51,9 @@ private/
 /hardware/sifli/project/.config
 /hardware/sifli/project/rtconfig.h
 /hardware/sifli/project/cconfig.h
+/hardware/sifli/clarity/build_*/
+/hardware/sifli/clarity/.sconsign*
+/hardware/sifli/clarity/.config
+/hardware/sifli/clarity/rtconfig.h
+/hardware/sifli/clarity/cconfig.h
+/macos/build/

@@ -1,0 +1,10 @@
+# SPDX-License-Identifier: GPL-2.0-only
+from pathlib import Path
+from building import GetCurrentDir
+
+Import("SIFLI_SDK")
+objects = SConscript(str(Path(SIFLI_SDK) / "SConscript"), variant_dir="sifli_sdk", duplicate=0)
+clarity = True
+objects += SConscript(str(Path(GetCurrentDir()).parent / "src" / "SConscript"),
+                     exports={"clarity": clarity}, variant_dir="src", duplicate=0)
+Return("objects")

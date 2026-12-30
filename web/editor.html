@@ -1,35 +1,167 @@
-<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Vocoooder · 音源编辑器</title>
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Vocoooder · 人声音源切片台</title>
 <style>
-*{box-sizing:border-box}body{background:#101519;color:#eef5f5;font:15px/1.65 system-ui,"Microsoft YaHei",sans-serif;margin:0}
-main{max-width:1160px;margin:auto;padding:24px}header,.row{display:flex;align-items:center;flex-wrap:wrap;gap:10px}header{justify-content:space-between;margin-bottom:22px}
-strong{font-size:23px;letter-spacing:1px}b,output{color:#a1f1bd}small,p,label{color:#afbec8;font-size:14px}
-section{background:#1a222a;padding:20px;border:1px solid #303e47;border-radius:15px;margin-bottom:14px}
-button,select,input{color:inherit;background:#2b3945;border:1px solid #40515d;padding:9px 14px;font:inherit;border-radius:8px;cursor:pointer}
-button:hover{border-color:#98efbb}button:disabled{opacity:.42;cursor:default}.primary,.chosen{background:#9cebbc;color:#11231c;font-weight:bold}
-h2{font-size:17px;margin:0 0 15px}p{margin:10px 0 0}input[type=number]{width:94px;padding:6px}canvas{background:#0d141a;width:100%;display:block;height:216px;border-radius:10px;touch-action:none;margin:15px 0;cursor:crosshair}
-.grid{display:grid;grid-template-columns:1.45fr 1fr;gap:14px}#pads{display:grid;grid-template-columns:repeat(auto-fit,minmax(62px,1fr));gap:6px;max-height:164px;overflow:auto;margin:16px 0}
-#pads button{padding:7px 0;font:600 15px monospace}#pads small{display:block;font:11px/1.6 monospace;color:inherit;opacity:.78}
-#msg{color:#ffce88;min-height:24px;overflow-wrap:anywhere}#title{flex:1;min-width:160px;overflow-wrap:anywhere}
-progress{width:100%;accent-color:#91eeb6;margin:12px 0} @media(max-width:850px){.grid{display:block}main{padding:12px}section{padding:14px}}
+@font-face{font-family:Inter;src:url('../sampler/art/inter.ttf')}
+@font-face{font-family:Inter;font-weight:600;src:url('../sampler/art/inter-semi.ttf')}
+@font-face{font-family:Cormorant;font-style:italic;font-weight:500;src:url('../sampler/art/cormorant.ttf')}
+:root{color-scheme:dark;--cream:#fffaf2;--muted:#d4c6b7;--gold:#ffce87;--mint:#b8dfc2;--line:1px solid #fff3d929;--photo:url('../sampler/art/pavilion.jpg')}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;background:#181411;color:var(--cream);font:14px/1.5 Inter,system-ui,"Microsoft YaHei",sans-serif}
+body::before,body::after,#dust{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none}
+body::before{background:var(--photo) 50% center/cover no-repeat}
+body::after{background:linear-gradient(#0b080677,transparent 20%,transparent 64%,#120c08b3)}
+body.editing::after{background:#120f0bb3;backdrop-filter:blur(32px)}
+#dust{overflow:hidden}
+#dust i{position:absolute;background:#ffe8bf;border-radius:50%;box-shadow:0 0 6px #ffdf99;animation:float 12s linear infinite;opacity:0}
+@keyframes float{0%{transform:translate(0,30px)}50%{opacity:.76}100%{transform:translate(25px,-120px)}}
+.paused #dust i{animation-play-state:paused}
+.editing #dust,.editing #hero{display:none}
+body.over::after{box-shadow:inset 0 0 0 5px var(--gold)}
+button,select,input{color:inherit;background:#ffffff12;border:var(--line);padding:9px 15px;font:inherit;border-radius:11px;cursor:pointer}
+button{transition:background .3s,color .3s,transform .3s,box-shadow .3s,border-color .3s}
+button:enabled:hover{background:#ffffff23;transform:translateY(-1px)}
+button:disabled{opacity:.48;cursor:default}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
+button.primary{background:var(--cream);border-color:transparent;color:#211914;font-weight:600}
+button.primary:enabled:hover{background:#ffe6c7}
+header,.row,nav,.brand,footer{display:flex;align-items:center;gap:10px}
+header,footer{justify-content:space-between}
+header{position:absolute;inset:22px 3% auto;z-index:1}
+.brand,.brand:enabled:hover{font-size:clamp(19px,1.8vw,25px);font-weight:600;letter-spacing:-.04em;padding:0;gap:.5em;background:none;border:0;text-shadow:0 2px 10px #281c0a66}
+.brand svg{width:1.48em}
+nav,.chip{padding:6px;background:#16110db0;border:var(--line);border-radius:17px;backdrop-filter:blur(18px)}
+nav{gap:3px}
+nav button:not(.primary){background:none;border-color:transparent;color:#fffbf3cd}
+nav button:not(.primary):hover{color:#fff;background:#ffffff0c}
+nav .primary{padding-inline:22px}
+#hero{min-height:max(610px,100svh);display:grid;place-items:center;position:relative;padding:100px 20px 130px}
+.hero-copy{text-align:center;transform:translateY(12px)}
+h1{font-weight:400;font-size:clamp(38px,5.3vw,88px);letter-spacing:-.045em;line-height:1.02;margin:0}
+em{font:italic 500 1.67em/.86 Cormorant,Georgia,serif;letter-spacing:-.025em;display:block}
+#start{padding:14px 24px;margin-top:clamp(36px,4vw,62px);display:inline-flex;align-items:center;gap:26px;box-shadow:0 10px 30px #10090044;border-radius:13px;font-size:15px}
+#start:hover{background:white;transform:scale(1.05);box-shadow:0 12px 36px #fff4d43b}
+footer{position:absolute;bottom:5%;left:3%;right:3%;align-items:flex-end;font-size:clamp(14px,1.2vw,17px)}
+footer p{color:var(--cream);line-height:1.75;text-shadow:0 1px 9px #190e06}
+.eyebrow{font:600 12px/1.5 Inter,sans-serif;letter-spacing:.12em}
+.actions{display:grid;gap:11px;justify-items:end}
+.chip{padding:10px 19px;background:#231b1244;border:1px solid #fff9edb5}
+.chip:hover{border-color:white}
+#motion{height:43px;width:43px;display:grid;place-items:center;padding:0;font-size:16px}
+#motion:hover{transform:scale(1.05)}
+main{max-width:1240px;margin:0 auto;padding:98px 24px 24px}
+.editing header{max-width:1192px;margin:auto;inset-inline:24px}
+section,dialog{padding:20px;border:var(--line);border-radius:20px;background:#201b18dc;min-width:0}
+section{margin-bottom:14px}
+dialog{border-radius:24px;max-width:min(92vw,480px);padding:30px;background:#211b16f7;line-height:1.8}
+dialog::backdrop{background:#16110e80;backdrop-filter:blur(9px)}
+dialog h2{font-size:24px}
+dialog button{margin-top:20px}
+.row{flex-wrap:wrap}
+h2{font-weight:600;font-size:18px;margin:0 0 15px}
+b,output{color:var(--gold)}
+output{font:500 14px Inter}
+p{margin:10px 0 0}
+small,p,label{color:var(--muted);font-size:14px}
+input[type=number]{width:79px;padding:6px;cursor:text}
+input,progress{accent-color:var(--mint)}
+option{background:#211a15}
+canvas{background:#171411;width:100%;display:block;height:216px;border-radius:10px;touch-action:none;margin:15px 0;cursor:crosshair}
+.grid{display:grid;grid-template-columns:1.5fr 1fr;gap:14px}
+#pads{display:grid;grid-template-columns:repeat(auto-fill,minmax(67px,1fr));gap:6px;max-height:176px;overflow:auto;margin:16px 0}
+#pads button{padding:8px 0;font:600 15px Inter}
+#pads small{display:block;font:12px/1.6 Inter;color:inherit;opacity:.8}
+#pads .chosen,#pads .chosen:hover{background:var(--mint);color:#152119}
+#msg{color:var(--gold);min-height:24px;overflow-wrap:anywhere}
+#title{flex:1;min-width:160px;font-size:16px;overflow-wrap:anywhere}
+progress{width:100%;margin:8px 0 14px}
+@media(max-width:900px){
+ nav .optional{display:none}
+ .grid{display:block}
+ main{padding:92px 14px 16px}
+ section{padding:15px}
+ .editing header{inset-inline:14px}
+}
+@media(max-width:680px){
+ header{inset:20px 5% auto}
+ .brand{gap:6px}
+ nav button:not(.primary){display:none}
+ nav .primary{padding:8px 12px;font-size:13px}
+ body::before{background-position:84% center}
+ body::after{background:linear-gradient(#170e0966,transparent 18%,#150d0880 34%,#150d0878 57%,#150d08c7 95%)}
+ .hero-copy{transform:translateY(-8%)}
+ h1{font-size:clamp(34px,10vw,50px);text-shadow:0 1px 20px #1e100777}
+ footer{flex-direction:column;align-items:center;gap:18px;bottom:24px;text-align:center;font-size:13px}
+ footer p{margin-top:6px}
+ .actions{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
+ .actions .row{gap:8px}
+ .chip{padding:9px 12px;font-size:13px}
+ #motion{height:39px;width:39px}
+ #hero{padding-bottom:180px}
+ label{font-size:13px}
+ .row button{font-size:13px;padding:9px 10px}
+ #title{flex-basis:100%}
+}
+@media(max-width:375px){.brand{font-size:17px}#hero{min-height:max(670px,100svh)}}
+@media(prefers-reduced-motion:reduce){button{transition:none}button:enabled:hover,#start:hover,#motion:hover{transform:none}}
 </style>
-<main><header><strong><b>▥</b> vocoooder　<small>音源编辑器　/　VCB1</small></strong><small>本地处理　·　48 kHz　/　16 bit　/　MONO</small></header>
-<section>
-<div class="row"><button class="primary" id="openFile">打开 WAV</button><input hidden type="file" accept=".wav" id="file"><button id="demo">载入合成示例</button><span id="title">选择一段人声或其他音源</span><button id="original">▶ 原音</button><button id="stop">■ 停止</button></div>
-<canvas id="wave"></canvas>
+<body>
+<div id="dust" aria-hidden="true"></div>
+<header>
+ <button class="brand" id="brand" aria-label="Vocoooder 首页">
+ <svg viewBox="0 0 36 36" stroke="currentColor" stroke-width="4" stroke-linecap="round" aria-hidden="true"><path d="M3 14v8m6-14v20m6-25v30m6-24v18m6-21v24m6-17v10"/></svg>Vocoooder</button>
+ <nav aria-label="工具">
+  <button id="edit">切片台</button>
+  <button class="optional" id="preview">切片试听</button>
+  <button class="optional" id="export">音色导出</button>
+  <button id="help">使用指南</button>
+  <button class="primary" id="openFile">打开 WAV</button>
+ </nav>
+</header>
+<div id="hero">
+ <div class="hero-copy">
+  <h1 lang="en">Let your guitar <em>sing.</em></h1>
+  <button class="primary" id="start">进入切片台 <svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M2 12h19m-7-7 7 7-7 7"/></svg></button>
+ </div>
+ <footer>
+  <div>
+   <div class="eyebrow" lang="en">GUITAR &nbsp; / &nbsp; VOCAL SAMPLER</div>
+   <p>把一段人声切成能用吉他弹奏的音节。<br>拖入 WAV，按停顿自动切片，在本地试听。</p>
+  </div>
+  <div class="actions">
+   <button class="chip" id="demo">载入合成示例　↗</button>
+   <div class="row"><button class="chip" id="motion" aria-label="暂停动画">Ⅱ</button><button class="chip" id="tips">采样与切片　↗</button></div>
+  </div>
+ </footer>
+</div>
+<dialog id="guide" aria-labelledby="guideTitle">
+ <h2 id="guideTitle">采样与切片</h2>
+ <p><b>01　准备人声</b><br>用安静环境下的单人干声，每字持续 250–500 毫秒，字间留 120–200 毫秒停顿。浏览器支持 35 毫秒至 120 秒、64 MB 以内的 WAV。</p>
+ <p><b>02　检查切片</b><br>打开或拖入 WAV 后自动分段。点击波形选片，拖两端的绿色标记微调。点击「选片」试听。点一下想拆分的位置，再点「从光标切开」。</p>
+ <p><b>03　保存音色</b><br>网页导出实验工作台使用的 VCB1 音色包。主线 Windows 版请直接导入原 WAV 并保存 VCS 工程。关闭网页会丢失未导出的编辑。</p>
+ <form method="dialog"><button class="primary">知道了</button></form>
+</dialog>
+<input hidden type="file" accept=".wav,audio/wav" id="file">
+<main hidden id="workspace">
+<section id="wavePanel">
+<div class="row"><span id="title">打开或拖入 WAV，按停顿自动切片</span><button id="loadWav" class="primary">选择 WAV</button><button id="original">▶ 原音</button><button id="stop">■ 停止</button></div>
+<canvas id="wave" aria-label="点击波形选片，拖动选片两端的绿色标记调整范围"></canvas>
 <div class="row"><label>静音阈值 <input id="threshold" type="number" min="-80" max="-6" value="-40"> dB</label>
 <label>最短间隔 <input id="gap" type="number" min="20" max="800" value="80"> ms</label>
 <button id="detect">重新切片</button><button id="split">从光标切开</button><button id="remove">移除选片</button></div>
 <p id="msg" role="status">导入后自动按静音切片。点击波形定位，拖动绿色边线修剪选片。</p>
 </section>
-<div class="grid"><section>
+<div class="grid"><section id="audition">
 <h2>01　切片试听　<output id="position"></output></h2>
 <div class="row"><button id="one" class="primary">▶ 选片</button><button id="all">▶ 顺序试听</button><small id="time"></small></div>
 <div id="pads"></div>
 <div class="row"><label>增益 <input type="number" id="gain" min="-36" max="12" value="0"> dB</label>
 <label>淡化 <input id="fade" type="number" min="0" max="15" value="2"> ms</label><label><input type="checkbox" checked id="normalize">逐片归一化</label></div>
 <p>试听和导出使用相同处理。这里听的是人声切片，吉他合成效果请在工作台中听。</p></section>
-<section><h2>02　音色包　<output id="size"></output></h2>
+<section id="bank"><h2>02　音色包　<output id="size"></output></h2>
 <progress id="meter" max="1835008" value="0"></progress>
 <div class="row"><button id="save" class="primary">下载 .vcb</button><small>实验工作台 → 导入音色</small></div>
 <p>可选 · 写入已挂载的存储卡或设备目录</p>
@@ -48,22 +180,47 @@ function num(id){
 }
 function run(id,fn){$(id).onclick=async()=>{try{await fn()}catch(e){msg(e.name==='AbortError'?'已取消':e.message)}}}
 function stop(){if(source){source.stop();source.disconnect();source=null}}
+let envelope={};
 function draw(){
- const w=canvas.width=canvas.clientWidth,h=canvas.height=216;
- if(!x.length){g.fillStyle='#81939e';g.textAlign='center';g.font='15px sans-serif';g.fillText('导入音频后在这里编辑波形',w/2,h/2);return}
+ if($('workspace').hidden)return;
+ const w=canvas.clientWidth,h=216,dpr=window.devicePixelRatio||1;
+ canvas.width=Math.round(w*dpr);canvas.height=Math.round(h*dpr);
+ g.scale(dpr,dpr);
+ if(!x.length){g.fillStyle='#cbbda6';g.textAlign='center';g.font='15px sans-serif';g.fillText('导入音频后在这里编辑波形',w/2,h/2);return}
  const scale=w/x.length;
+ g.font='11px Inter, sans-serif';
  clips.forEach(({a,b},i)=>{
-  g.fillStyle=i===sel?'#204637':'#203344';g.fillRect(a*scale,0,(b-a)*scale,h);
-  g.fillStyle='#b7cdda';g.fillText(i+1,a*scale+4,16)
+  g.fillStyle=i===sel?'#334840':'#382f29';g.fillRect(a*scale,0,(b-a)*scale,h);
+  if((b-a)*scale>21){
+   g.fillStyle='#eee1cf';g.fillText(String(i+1).padStart(2,'0'),a*scale+5,17)
+  }
  });
- g.fillStyle='#9bcfef';
- for(let i=0;i<w;i++){
-  let peak=0;
-  for(let j=Math.floor(i/scale);j<Math.min(x.length,(i+1)/scale);j++)peak=Math.max(peak,Math.abs(x[j]));
-  g.fillRect(i,h/2-peak*94,1,1+peak*188)
+ const ticks=Math.max(2,Math.floor(w/108));
+ for(let k=0;k<ticks;k++){
+  g.fillStyle='#fff1cf15';g.fillRect(k*w/ticks,21,1,h-42);
+  g.fillStyle='#cebfac';g.fillText((x.length*k/ticks/SR).toFixed(2)+' s',k*w/ticks+6,h-8);
+ }
+ const active=clips[sel];
+ g.fillStyle='#fff1cf44';g.fillRect(0,h/2,w,1);
+ // Draw the true peak and RMS separately. Cache the envelope during drags.
+ if(envelope.input!==x||envelope.width!==w){
+  envelope={input:x,width:w,bars:[]};
+  for(let i=0;i<w;i+=3){
+   let peak=0,power=0;
+   const a=Math.floor(i/scale),b=Math.min(x.length,Math.floor((i+3)/scale));
+   for(let j=a;j<b;j++){peak=Math.max(peak,Math.abs(x[j]));power+=x[j]*x[j]}
+   envelope.bars.push([i,Math.min(1,peak)*81,Math.min(1,Math.sqrt(power/Math.max(1,b-a)))*81])
+  }
+ }
+ for(const [i,peak,rms] of envelope.bars){
+  const chosen=active&&i>=active.a*scale&&i<active.b*scale;
+  if(peak<.4)continue;
+  g.fillStyle=chosen?'#80b596':'#9d8368';g.fillRect(i,h/2-peak,2,2*peak);
+  g.fillStyle=chosen?'#ceffda':'#ffdeb9';g.fillRect(i,h/2-rms,2,2*rms);
  }
  if(clips.length)for(let t of [clips[sel].a,clips[sel].b]){
-  g.fillStyle='#98f2b5';g.fillRect(t*scale-1,0,2,h);g.fillRect(t*scale-4,h/2-15,8,30)
+  g.fillStyle='#b8dfc2';g.fillRect(t*scale-1,0,2,h);g.fillRect(t*scale-4,h/2-15,8,30);
+  g.fillStyle='#23312c';g.fillRect(t*scale-.5,h/2-7,1,14)
  }
  g.fillStyle='#ffc876';g.fillRect(cursor*scale,0,1,h)
 }
@@ -130,13 +287,66 @@ async function load(file){
    for(let j=0;j<mono.length;j++)mono[j]+=ch[j]/buf.numberOfChannels
   }
   num('threshold');num('gap');x=mono;
+  $('loadWav').hidden=true;
   $('title').textContent=file.name+' · '+buf.duration.toFixed(2)+' s';detect()
  }finally{loading=false;refresh()}
 }
+function workspace(panel='wavePanel'){
+ document.body.classList.add('editing');
+ $('workspace').hidden=false;
+ $('hero').hidden=true;
+ draw();
+ if(panel==='wavePanel')window.scrollTo(0,0);
+ else $(panel).scrollIntoView({block:'center'})
+}
+run('brand',()=>{
+ stop();
+ document.body.classList.remove('editing');
+ $('workspace').hidden=true;
+ $('hero').hidden=false;
+ $('start').firstChild.textContent=x.length?'继续编辑 ':'进入切片台 ';
+ window.scrollTo(0,0)
+});
+run('start',()=>workspace());
+run('edit',()=>workspace());
+run('preview',()=>workspace('audition'));
+run('export',()=>workspace('bank'));
+for(const id of ['help','tips'])run(id,()=>$('guide').showModal());
+run('loadWav',()=>$('file').click());
+let paused=matchMedia('(prefers-reduced-motion: reduce)').matches;
+function motion(){
+ document.body.classList.toggle('paused',paused);
+ $('motion').textContent=paused?'▶':'Ⅱ';
+ $('motion').setAttribute('aria-label',paused?'播放动画':'暂停动画')
+}
+run('motion',()=>{paused=!paused;motion()});
+motion();
+for(let i=0;i<80;i++){
+ const speck=document.createElement('i'),r=1+(i%4)*.56;
+ Object.assign(speck.style,{left:(i*79.3%100)+'%',top:(i*47.1%96+6)+'%',width:r+'px',height:r+'px',
+     animationDelay:-i*.558+'s',animationDuration:10+i%9+'s'});
+ $('dust').append(speck)
+}
+async function importWav(file){
+ if(!file||loading||writing)return;
+ workspace();
+ msg('正在分析 WAV…');
+ try{await load(file)}catch(e){msg(e.message)}
+}
+window.ondragover=e=>{
+ e.preventDefault();
+ if(e.dataTransfer.types.includes('Files'))document.body.classList.add('over')
+};
+window.ondragleave=e=>{if(!e.relatedTarget)document.body.classList.remove('over')};
+window.ondrop=e=>{
+ e.preventDefault();
+ document.body.classList.remove('over');
+ if(!$('guide').open)importWav(e.dataTransfer.files[0])
+};
 $('demo').hidden=demoData.startsWith('_');
-run('demo',()=>load(new File([Uint8Array.from(atob(demoData),v=>v.charCodeAt(0))],'sequence.wav')));
+run('demo',()=>importWav(new File([Uint8Array.from(atob(demoData),v=>v.charCodeAt(0))],'sequence.wav')));
 run('openFile',()=>$('file').click());
-$('file').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(f)try{await load(f)}catch(e){msg(e.message)}};
+$('file').onchange=async e=>{const f=e.target.files[0];e.target.value='';await importWav(f)};
 run('detect',detect);
 run('remove',()=>{stop();clips.splice(sel,1);sel=Math.max(0,sel-1);refresh()});
 run('split',()=>{
@@ -224,4 +434,4 @@ run('write',async()=>{
  }finally{writing=false;refresh()}
 });
 window.onresize=draw;refresh()
-</script></html>
+</script></body></html>

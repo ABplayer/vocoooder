@@ -21,7 +21,8 @@ with zipfile.ZipFile(sys.argv[2]) as z:
 (root/'sftool.exe').write_bytes(exe)
 hashes = {key: val['sha256'] for key, val in report['files'].items()}
 hashes['sftool.exe'] = hashlib.sha256(exe).hexdigest()
-header = ['const char build_version[] = ' + json.dumps(report['version']) + ';',
+header = ['#define HAS_BANK ' + str(int('voice.bin' in hashes)),
+          'const char build_version[] = ' + json.dumps(report['version']+' / '+report['profile']) + ';',
           'const struct { const char *name, *sha; } images[] = {']
 header.extend('    {"%s", "%s"},' % item for item in hashes.items())
 (root/'images.h').write_text('\n'.join(header + ['};', '']))

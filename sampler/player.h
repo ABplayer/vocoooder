@@ -50,6 +50,13 @@ struct Player {
     int count=0, phase=0, pending=-1, current=0, shifts=0, layer=0, missing=0;
     bool automatic=true, held=false;
     float notePeak=0, envelope=1, target=1;
+#ifdef VOCO_PCM16
+    void bind(const float* storage, const Clip layout[pitchLayers][16],
+              const int16_t* source, const uint32_t* lengths, int stride){
+        const int size=16;
+        for(int i=0;i<size;i++)
+            detail[i].samples={storage+size*headFrames+i*stride,int(lengths[i])};
+#else
     void init(float* storage){
         for(int j=0;j<frames;++j) storage[j]=pcm[j]/32768.f;
 #ifdef VOCO_SAMPLER
@@ -67,12 +74,18 @@ struct Player {
 #ifdef VOCO_SAMPLER
         for(int i=0;i<size;i++) detail[i].prepare(storage,onsets[i]);
 #endif
+#endif
         heads=storage;
         slots=size;
         for(int l=0;l<pitchLayers;l++) for(int i=0;i<slots;i++){
             auto& z=zones[l*16+i];
             const auto& c=layout[l][i];
-            z.data=storage+c.offset; z.frames=c.length;
+#ifdef VOCO_PCM16
+            z.data=source+c.offset;
+#else
+            z.data=storage+c.offset;
+#endif
+            z.frames=c.length;
             z.root_key=rootKey(l); z.sample_rate=48000;
             z.has_loop_start=z.has_loop_end=true;
             z.loop_start=c.start; z.loop_end=c.end;

@@ -2,12 +2,19 @@
 #include "engine.h"
 #include "player.h"
 #include <new>
+#ifdef VOCO_PCM16
+#include "voice_bank.h"
+#endif
 
 namespace {
 // Placement construction also works with firmware that omits C++ startup hooks.
 alignas(fixed::Player) unsigned char memory[sizeof(fixed::Player)];
 fixed::Player *player;
 float *samples;
+#ifdef VOCO_PCM16
+const a1::Header *image;
+const int16_t *pcm16;
+#endif
 float in[VOCO_BLOCK], wet[VOCO_BLOCK];
 uint32_t demoPosition, demoVowels;
 bool demo;
@@ -17,7 +24,11 @@ constexpr unsigned length = 17 * interval;
 void reset() {
     if (player) player->~Player();
     player = new (memory) fixed::Player{};
+#ifdef VOCO_PCM16
+    player->bind(samples,image->clips,pcm16,image->lengths,a1::stride);
+#else
     player->bind(samples, fixed::clips, 16);
+#endif
     demoPosition = 0;
 }
 
@@ -32,6 +43,23 @@ float probe(unsigned frame) {
 }
 }
 
+#ifdef VOCO_PCM16
+extern "C" int voco_bind_image(float *storage, const void *base, uint32_t bytes) {
+    if(!storage || !a1::valid(base,bytes)) return 0;
+    static_assert(VOCO_CAPACITY==a1::heads+a1::stride*a1::slots);
+    image=static_cast<const a1::Header*>(base);
+    pcm16=reinterpret_cast<const int16_t*>(image+1);
+    samples=storage;
+    for(int i=0;i<a1::heads;i++) samples[i]=pcm16[i]/32768.f;
+    std::memcpy(samples+a1::heads,image->detail,sizeof image->detail);
+    demo=false;
+    reset();
+    return image->frames;
+}
+extern "C" int voco_init(float *storage) {
+    return voco_bind_image(storage,reinterpret_cast<const void*>(a1::address),a1::capacity);
+}
+#else
 extern "C" int voco_init(float *storage) {
     if (!storage || fixed::frames < 16 * fixed::Player::headFrames ||
         fixed::frames > VOCO_CAPACITY) return 0;
@@ -50,8 +78,12 @@ extern "C" int voco_init(float *storage) {
     return fixed::frames;
 }
 
+#endif
+
 extern "C" void voco_process(const int16_t *input, int16_t *output,
                               voco_command command, voco_status *status) {
+    if (command == VOCO_CLEAR)
+        status->input_peak = status->input_clips = status->output_peak = 0;
     if (command == VOCO_DEMO || command == VOCO_STOP || (demo && demoPosition == length)) {
         demo = command == VOCO_DEMO;
         if (demo) demoVowels = 0;

@@ -5,5 +5,5 @@ from building import GetCurrentDir
 Import("SIFLI_SDK")
 objects = SConscript(str(Path(SIFLI_SDK) / "SConscript"), variant_dir="sifli_sdk", duplicate=0)
 objects += SConscript(str(Path(GetCurrentDir()).parent / "src" / "SConscript"),
-                     variant_dir="src", duplicate=0)
+                     exports={"clarity": False}, variant_dir="src", duplicate=0)
 Return("objects")

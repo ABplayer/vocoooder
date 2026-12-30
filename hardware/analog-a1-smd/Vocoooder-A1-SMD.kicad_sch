@@ -1,0 +1,1840 @@
+(kicad_sch (version 20250114)(generator "eeschema")(uuid "2dd56e10-3db8-5d1d-bf6a-936dc3da739a")(paper "A3")
+(title_block(title "Vocoooder   /   Nano analog interface")(rev "A1-SMD")(company "ABplayer   |   engineering prototype"))
+(lib_symbols
+	(symbol "Device:R"
+		(pin_numbers
+			(hide yes)
+		)
+		(pin_names
+			(offset 0)
+		)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(property "Reference" "R"
+			(at 2.032 0 90)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "R"
+			(at 0 0 90)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" ""
+			(at -1.778 0 90)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Datasheet" "~"
+			(at 0 0 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Description" "Resistor"
+			(at 0 0 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "ki_keywords" "R res resistor"
+			(at 0 0 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "ki_fp_filters" "R_*"
+			(at 0 0 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(symbol "R_0_1"
+			(rectangle
+				(start -1.016 -2.54)
+				(end 1.016 2.54)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+		)
+		(symbol "R_1_1"
+			(pin passive line
+				(at 0 3.81 270)
+				(length 1.27)
+				(name "~"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 0 -3.81 90)
+				(length 1.27)
+				(name "~"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "2"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+		)
+		(embedded_fonts no)
+	)
+	(symbol "Device:C"
+		(pin_numbers
+			(hide yes)
+		)
+		(pin_names
+			(offset 0.254)
+		)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(property "Reference" "C"
+			(at 0.635 2.54 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Value" "C"
+			(at 0.635 -2.54 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Footprint" ""
+			(at 0.9652 -3.81 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Datasheet" "~"
+			(at 0 0 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Description" "Unpolarized capacitor"
+			(at 0 0 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "ki_keywords" "cap capacitor"
+			(at 0 0 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "ki_fp_filters" "C_*"
+			(at 0 0 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(symbol "C_0_1"
+			(polyline
+				(pts
+					(xy -2.032 0.762) (xy 2.032 0.762)
+				)
+				(stroke
+					(width 0.508)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -2.032 -0.762) (xy 2.032 -0.762)
+				)
+				(stroke
+					(width 0.508)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+		)
+		(symbol "C_1_1"
+			(pin passive line
+				(at 0 3.81 270)
+				(length 2.794)
+				(name "~"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 0 -3.81 90)
+				(length 2.794)
+				(name "~"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "2"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+		)
+		(embedded_fonts no)
+	)
+	(symbol "Device:D"
+		(pin_numbers
+			(hide yes)
+		)
+		(pin_names
+			(offset 1.016)
+			(hide yes)
+		)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(property "Reference" "D"
+			(at 0 2.54 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "D"
+			(at 0 -2.54 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" ""
+			(at 0 0 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Datasheet" "~"
+			(at 0 0 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Description" "Diode"
+			(at 0 0 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Sim.Device" "D"
+			(at 0 0 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Sim.Pins" "1=K 2=A"
+			(at 0 0 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "ki_keywords" "diode"
+			(at 0 0 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "ki_fp_filters" "TO-???* *_Diode_* *SingleDiode* D_*"
+			(at 0 0 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(symbol "D_0_1"
+			(polyline
+				(pts
+					(xy -1.27 1.27) (xy -1.27 -1.27)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 1.27 1.27) (xy 1.27 -1.27) (xy -1.27 0) (xy 1.27 1.27)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 1.27 0) (xy -1.27 0)
+				)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+		)
+		(symbol "D_1_1"
+			(pin passive line
+				(at -3.81 0 0)
+				(length 2.54)
+				(name "K"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 3.81 0 180)
+				(length 2.54)
+				(name "A"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "2"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+		)
+		(embedded_fonts no)
+	)
+	(symbol "Amplifier_Operational:LM2904"
+		(pin_names
+			(offset 0.127)
+		)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(property "Reference" "U"
+			(at 0 5.08 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Value" "LM2904"
+			(at 0 -5.08 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Footprint" ""
+			(at 0 0 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Datasheet" "http://www.ti.com/lit/ds/symlink/lm358.pdf"
+			(at 0 0 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Description" "Dual Operational Amplifiers, DIP-8/SOIC-8/TSSOP-8/VSSOP-8"
+			(at 0 0 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "ki_locked" ""
+			(at 0 0 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "ki_keywords" "dual opamp"
+			(at 0 0 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "ki_fp_filters" "SOIC*3.9x4.9mm*P1.27mm* DIP*W7.62mm* TO*99* OnSemi*Micro8* TSSOP*3x3mm*P0.65mm* TSSOP*4.4x3mm*P0.65mm* MSOP*3x3mm*P0.65mm* SSOP*3.9x4.9mm*P0.635mm* LFCSP*2x2mm*P0.5mm* *SIP* SOIC*5.3x6.2mm*P1.27mm*"
+			(at 0 0 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(symbol "LM2904_1_1"
+			(polyline
+				(pts
+					(xy -5.08 5.08) (xy 5.08 0) (xy -5.08 -5.08) (xy -5.08 5.08)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type background)
+				)
+			)
+			(pin input line
+				(at -7.62 2.54 0)
+				(length 2.54)
+				(name "+"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "3"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at -7.62 -2.54 0)
+				(length 2.54)
+				(name "-"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "2"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin output line
+				(at 7.62 0 180)
+				(length 2.54)
+				(name "~"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+		)
+		(symbol "LM2904_2_1"
+			(polyline
+				(pts
+					(xy -5.08 5.08) (xy 5.08 0) (xy -5.08 -5.08) (xy -5.08 5.08)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type background)
+				)
+			)
+			(pin input line
+				(at -7.62 2.54 0)
+				(length 2.54)
+				(name "+"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "5"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at -7.62 -2.54 0)
+				(length 2.54)
+				(name "-"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "6"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin output line
+				(at 7.62 0 180)
+				(length 2.54)
+				(name "~"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "7"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+		)
+		(symbol "LM2904_3_1"
+			(pin power_in line
+				(at -2.54 7.62 270)
+				(length 3.81)
+				(name "V+"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "8"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at -2.54 -7.62 90)
+				(length 3.81)
+				(name "V-"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "4"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+		)
+		(embedded_fonts no)
+	)
+	(symbol "Device:R_Potentiometer"
+		(pin_names
+			(offset 1.016)
+			(hide yes)
+		)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(property "Reference" "RV"
+			(at -4.445 0 90)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "R_Potentiometer"
+			(at -2.54 0 90)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" ""
+			(at 0 0 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Datasheet" "~"
+			(at 0 0 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Description" "Potentiometer"
+			(at 0 0 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "ki_keywords" "resistor variable"
+			(at 0 0 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "ki_fp_filters" "Potentiometer*"
+			(at 0 0 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(symbol "R_Potentiometer_0_1"
+			(rectangle
+				(start 1.016 2.54)
+				(end -1.016 -2.54)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 1.143 0) (xy 2.286 0.508) (xy 2.286 -0.508) (xy 1.143 0)
+				)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type outline)
+				)
+			)
+			(polyline
+				(pts
+					(xy 2.54 0) (xy 1.524 0)
+				)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+		)
+		(symbol "R_Potentiometer_1_1"
+			(pin passive line
+				(at 0 3.81 270)
+				(length 1.27)
+				(name "1"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 0 -3.81 90)
+				(length 1.27)
+				(name "3"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "3"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 3.81 0 180)
+				(length 1.27)
+				(name "2"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "2"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+		)
+		(embedded_fonts no)
+	)
+	(symbol "Connector_Generic:Conn_01x05"
+		(pin_names
+			(offset 1.016)
+			(hide yes)
+		)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(property "Reference" "J"
+			(at 0 7.62 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "Conn_01x05"
+			(at 0 -7.62 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" ""
+			(at 0 0 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Datasheet" "~"
+			(at 0 0 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Description" "Generic connector, single row, 01x05, script generated (kicad-library-utils/schlib/autogen/connector/)"
+			(at 0 0 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "ki_keywords" "connector"
+			(at 0 0 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "ki_fp_filters" "Connector*:*_1x??_*"
+			(at 0 0 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(symbol "Conn_01x05_1_1"
+			(rectangle
+				(start -1.27 6.35)
+				(end 1.27 -6.35)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type background)
+				)
+			)
+			(rectangle
+				(start -1.27 5.207)
+				(end 0 4.953)
+				(stroke
+					(width 0.1524)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(rectangle
+				(start -1.27 2.667)
+				(end 0 2.413)
+				(stroke
+					(width 0.1524)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(rectangle
+				(start -1.27 0.127)
+				(end 0 -0.127)
+				(stroke
+					(width 0.1524)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(rectangle
+				(start -1.27 -2.413)
+				(end 0 -2.667)
+				(stroke
+					(width 0.1524)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(rectangle
+				(start -1.27 -4.953)
+				(end 0 -5.207)
+				(stroke
+					(width 0.1524)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(pin passive line
+				(at -5.08 5.08 0)
+				(length 3.81)
+				(name "Pin_1"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at -5.08 2.54 0)
+				(length 3.81)
+				(name "Pin_2"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "2"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at -5.08 0 0)
+				(length 3.81)
+				(name "Pin_3"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "3"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at -5.08 -2.54 0)
+				(length 3.81)
+				(name "Pin_4"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "4"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at -5.08 -5.08 0)
+				(length 3.81)
+				(name "Pin_5"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "5"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+		)
+		(embedded_fonts no)
+	)
+	(symbol "Connector_Generic:Conn_01x02"
+		(pin_names
+			(offset 1.016)
+			(hide yes)
+		)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(property "Reference" "J"
+			(at 0 2.54 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "Conn_01x02"
+			(at 0 -5.08 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" ""
+			(at 0 0 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Datasheet" "~"
+			(at 0 0 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Description" "Generic connector, single row, 01x02, script generated (kicad-library-utils/schlib/autogen/connector/)"
+			(at 0 0 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "ki_keywords" "connector"
+			(at 0 0 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "ki_fp_filters" "Connector*:*_1x??_*"
+			(at 0 0 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(symbol "Conn_01x02_1_1"
+			(rectangle
+				(start -1.27 1.27)
+				(end 1.27 -3.81)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type background)
+				)
+			)
+			(rectangle
+				(start -1.27 0.127)
+				(end 0 -0.127)
+				(stroke
+					(width 0.1524)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(rectangle
+				(start -1.27 -2.413)
+				(end 0 -2.667)
+				(stroke
+					(width 0.1524)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(pin passive line
+				(at -5.08 0 0)
+				(length 3.81)
+				(name "Pin_1"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at -5.08 -2.54 0)
+				(length 3.81)
+				(name "Pin_2"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "2"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+		)
+		(embedded_fonts no)
+	)
+	(symbol "Connector_Generic:Conn_01x03"
+		(pin_names
+			(offset 1.016)
+			(hide yes)
+		)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(property "Reference" "J"
+			(at 0 5.08 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "Conn_01x03"
+			(at 0 -5.08 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" ""
+			(at 0 0 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Datasheet" "~"
+			(at 0 0 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Description" "Generic connector, single row, 01x03, script generated (kicad-library-utils/schlib/autogen/connector/)"
+			(at 0 0 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "ki_keywords" "connector"
+			(at 0 0 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "ki_fp_filters" "Connector*:*_1x??_*"
+			(at 0 0 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(symbol "Conn_01x03_1_1"
+			(rectangle
+				(start -1.27 3.81)
+				(end 1.27 -3.81)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type background)
+				)
+			)
+			(rectangle
+				(start -1.27 2.667)
+				(end 0 2.413)
+				(stroke
+					(width 0.1524)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(rectangle
+				(start -1.27 0.127)
+				(end 0 -0.127)
+				(stroke
+					(width 0.1524)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(rectangle
+				(start -1.27 -2.413)
+				(end 0 -2.667)
+				(stroke
+					(width 0.1524)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(pin passive line
+				(at -5.08 2.54 0)
+				(length 3.81)
+				(name "Pin_1"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at -5.08 0 0)
+				(length 3.81)
+				(name "Pin_2"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "2"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at -5.08 -2.54 0)
+				(length 3.81)
+				(name "Pin_3"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "3"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+		)
+		(embedded_fonts no)
+	)
+	(symbol "Mechanical:MountingHole"
+		(pin_names
+			(offset 1.016)
+		)
+		(exclude_from_sim no)
+		(in_bom no)
+		(on_board yes)
+		(property "Reference" "H"
+			(at 0 5.08 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "MountingHole"
+			(at 0 3.175 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" ""
+			(at 0 0 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Datasheet" "~"
+			(at 0 0 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Description" "Mounting Hole without connection"
+			(at 0 0 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "ki_keywords" "mounting hole"
+			(at 0 0 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "ki_fp_filters" "MountingHole*"
+			(at 0 0 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(symbol "MountingHole_0_1"
+			(circle
+				(center 0 0)
+				(radius 1.27)
+				(stroke
+					(width 1.27)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+		)
+		(embedded_fonts no)
+	)
+	(symbol "power:PWR_FLAG"
+		(power)
+		(pin_numbers
+			(hide yes)
+		)
+		(pin_names
+			(offset 0)
+			(hide yes)
+		)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(property "Reference" "#FLG"
+			(at 0 1.905 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Value" "PWR_FLAG"
+			(at 0 3.81 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" ""
+			(at 0 0 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Datasheet" "~"
+			(at 0 0 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Description" "Special symbol for telling ERC where power comes from"
+			(at 0 0 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "ki_keywords" "flag power"
+			(at 0 0 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(symbol "PWR_FLAG_0_0"
+			(pin power_out line
+				(at 0 0 90)
+				(length 0)
+				(name "~"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+		)
+		(symbol "PWR_FLAG_0_1"
+			(polyline
+				(pts
+					(xy 0 0) (xy 0 1.27) (xy -1.016 1.905) (xy 0 2.54) (xy 1.016 1.905) (xy 0 1.27)
+				)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+		)
+		(embedded_fonts no)
+	))
+(text "VOCOOODER    /    A1-SMD    +     NANO R16N16" (exclude_from_sim no)(at 17.780 20.320 0)(effects(font(size 3 3)(bold yes))(justify left bottom))(uuid "fa9d721d-999c-517d-b5c5-e6d73b61dcde"))
+(text "MONO     /     48 kHz     /     USB ONLY     /     NO 9 V" (exclude_from_sim no)(at 266.700 20.320 0)(effects(font(size 1.65 1.65)(bold yes))(justify left bottom))(uuid "e0edb881-df7b-56db-ad3b-a167869a7911"))
+(text "01    SUPPLY   +   MIDPOINT" (exclude_from_sim no)(at 17.780 35.560 0)(effects(font(size 1.85 1.85)(bold yes))(justify left bottom))(uuid "3892571f-7a21-5ea6-9b79-9d9128800609"))
+(symbol(lib_id "Device:R")(at 35.560 60.960 90)(unit 1)(exclude_from_sim no)(in_bom yes)(on_board yes)(dnp no)(uuid "9751da34-90da-5627-9c72-dcb6105c75dd")(property "Reference" "R1" (at 35.560 52.578 90)(effects(font(size 1.14 1.14))))(property "Value" "100" (at 35.560 54.813 90)(effects(font(size 1.14 1.14))))(property "Footprint" "Resistor_SMD:R_0805_2012Metric" (at 35.560 60.960 90)(effects(font(size 1.14 1.14))(hide yes)))(pin "1" (uuid "8125755b-6689-5d85-8b37-614dc63b4882"))(pin "2" (uuid "ece77090-7a10-5a92-990c-0d69736b130b"))(instances(project "Vocoooder-A1-SMD"(path "/2dd56e10-3db8-5d1d-bf6a-936dc3da739a" (reference "R1")(unit 1)))))
+(wire(pts(xy 31.750 60.960)(xy 29.210 60.960))(stroke(width 0)(type default))(uuid "c9ab1193-aeb1-5d02-9f2e-6f7a1fa825b1"))
+(label "VBUS"(at 29.210 60.960 180)(effects(font(size 1.16 1.16))(justify right bottom))(uuid "ae664714-9ec3-5eff-9c95-debb8f47d818"))
+(wire(pts(xy 39.370 60.960)(xy 41.910 60.960))(stroke(width 0)(type default))(uuid "c9f6aa51-e888-502c-880f-ff4b90c5d36d"))
+(label "VA"(at 41.910 60.960 0)(effects(font(size 1.16 1.16))(justify left bottom))(uuid "c414dffe-e6c8-5234-98c6-158988668a7d"))
+(symbol(lib_id "Device:C")(at 66.040 60.960 0)(unit 1)(exclude_from_sim no)(in_bom yes)(on_board yes)(dnp no)(uuid "6046dc7b-e258-5f3a-b69b-08334f944581")(property "Reference" "C1" (at 72.644 59.055 0)(effects(font(size 1.14 1.14))(justify left)))(property "Value" "47u" (at 72.644 61.290 0)(effects(font(size 1.14 1.14))(justify left)))(property "Footprint" "Capacitor_SMD:C_1206_3216Metric" (at 66.040 60.960 0)(effects(font(size 1.14 1.14))(justify left)(hide yes)))(pin "1" (uuid "d833c946-6a8c-5429-81ec-49308d51d300"))(pin "2" (uuid "f08706e1-4cf2-5fbb-9fa5-b68b768ad18d"))(instances(project "Vocoooder-A1-SMD"(path "/2dd56e10-3db8-5d1d-bf6a-936dc3da739a" (reference "C1")(unit 1)))))
+(wire(pts(xy 66.040 57.150)(xy 66.040 53.340))(stroke(width 0)(type default))(uuid "d724b469-6e6b-57dc-9a66-a820fc18abdb"))
+(label "VA"(at 66.040 53.340 0)(effects(font(size 1.16 1.16))(justify left bottom))(uuid "0f1aacf5-56ed-5e97-9d36-706408b028a9"))
+(wire(pts(xy 66.040 64.770)(xy 66.040 68.580))(stroke(width 0)(type default))(uuid "03d1525d-5df2-55eb-a6de-a1b14afc521c"))
+(label "GND"(at 66.040 68.580 0)(effects(font(size 1.16 1.16))(justify left bottom))(uuid "e6d283f4-0873-5e7b-82a7-85dc8b712418"))
+(symbol(lib_id "Device:R")(at 93.980 60.960 0)(unit 1)(exclude_from_sim no)(in_bom yes)(on_board yes)(dnp no)(uuid "f92687e3-1c65-5a0d-babc-3b625f6a24d2")(property "Reference" "R2" (at 100.584 59.055 0)(effects(font(size 1.14 1.14))(justify left)))(property "Value" "10k 0.1%" (at 100.584 61.290 0)(effects(font(size 1.14 1.14))(justify left)))(property "Footprint" "Resistor_SMD:R_0603_1608Metric" (at 93.980 60.960 0)(effects(font(size 1.14 1.14))(justify left)(hide yes)))(pin "1" (uuid "63c44237-2506-5a98-919d-cbdfe2257f1c"))(pin "2" (uuid "bdaf47e2-f616-5e6d-8f6b-d572ee5bea24"))(instances(project "Vocoooder-A1-SMD"(path "/2dd56e10-3db8-5d1d-bf6a-936dc3da739a" (reference "R2")(unit 1)))))
+(wire(pts(xy 93.980 57.150)(xy 93.980 53.340))(stroke(width 0)(type default))(uuid "b12541fb-2b55-5f50-b856-eda1d49f824b"))
+(label "VA"(at 93.980 53.340 0)(effects(font(size 1.16 1.16))(justify left bottom))(uuid "6337ec46-3c17-5378-b7e4-46a89150d5fd"))
+(wire(pts(xy 93.980 64.770)(xy 93.980 68.580))(stroke(width 0)(type default))(uuid "52586f03-5070-55d3-88b0-ebf2daf75de9"))
+(label "DIV"(at 93.980 68.580 0)(effects(font(size 1.16 1.16))(justify left bottom))(uuid "66ef13a0-8bc9-5bf5-ae23-f1152dd07013"))
+(symbol(lib_id "Device:R")(at 119.380 60.960 0)(unit 1)(exclude_from_sim no)(in_bom yes)(on_board yes)(dnp no)(uuid "e9f76ac3-e37c-5235-821d-beb70ee4f4b6")(property "Reference" "R3" (at 125.984 59.055 0)(effects(font(size 1.14 1.14))(justify left)))(property "Value" "10k 0.1%" (at 125.984 61.290 0)(effects(font(size 1.14 1.14))(justify left)))(property "Footprint" "Resistor_SMD:R_0603_1608Metric" (at 119.380 60.960 0)(effects(font(size 1.14 1.14))(justify left)(hide yes)))(pin "1" (uuid "445d5582-da12-5d78-9205-97c2799fab47"))(pin "2" (uuid "77e803c1-edbe-522e-b80f-bf6bb551d188"))(instances(project "Vocoooder-A1-SMD"(path "/2dd56e10-3db8-5d1d-bf6a-936dc3da739a" (reference "R3")(unit 1)))))
+(wire(pts(xy 119.380 57.150)(xy 119.380 53.340))(stroke(width 0)(type default))(uuid "9df7105c-33e3-5218-9a35-3c6b8dc5a554"))
+(label "DIV"(at 119.380 53.340 0)(effects(font(size 1.16 1.16))(justify left bottom))(uuid "f7427393-1ff0-5bc9-8ae3-f4b6f4770268"))
+(wire(pts(xy 119.380 64.770)(xy 119.380 68.580))(stroke(width 0)(type default))(uuid "34a242c7-df9a-58b8-883b-2d0fbdf74b92"))
+(label "GND"(at 119.380 68.580 0)(effects(font(size 1.16 1.16))(justify left bottom))(uuid "e75dae5a-0682-5e55-9c9d-5e244525f932"))
+(symbol(lib_id "Device:C")(at 144.780 60.960 0)(unit 1)(exclude_from_sim no)(in_bom yes)(on_board yes)(dnp no)(uuid "0a2ad497-7677-5d0a-ad63-ca8202e5d255")(property "Reference" "C4" (at 151.384 59.055 0)(effects(font(size 1.14 1.14))(justify left)))(property "Value" "10u" (at 151.384 61.290 0)(effects(font(size 1.14 1.14))(justify left)))(property "Footprint" "Capacitor_SMD:C_0805_2012Metric" (at 144.780 60.960 0)(effects(font(size 1.14 1.14))(justify left)(hide yes)))(pin "1" (uuid "cc4dcbeb-d8ee-57c5-a376-0a661460369f"))(pin "2" (uuid "a0fd1ca1-0082-55ea-957b-7993f2ee47f8"))(instances(project "Vocoooder-A1-SMD"(path "/2dd56e10-3db8-5d1d-bf6a-936dc3da739a" (reference "C4")(unit 1)))))
+(wire(pts(xy 144.780 57.150)(xy 144.780 53.340))(stroke(width 0)(type default))(uuid "687ccd38-82a4-58d5-a7a3-bfedb5d838bd"))
+(label "DIV"(at 144.780 53.340 0)(effects(font(size 1.16 1.16))(justify left bottom))(uuid "f608c734-8453-516b-8906-cc09eb5d5557"))
+(wire(pts(xy 144.780 64.770)(xy 144.780 68.580))(stroke(width 0)(type default))(uuid "211b7fd0-ba97-5932-b58e-cf2eaedce616"))
+(label "GND"(at 144.780 68.580 0)(effects(font(size 1.16 1.16))(justify left bottom))(uuid "3bba4b68-ed32-504a-93ef-a8cee52da646"))
+(symbol(lib_id "Device:C")(at 170.180 60.960 0)(unit 1)(exclude_from_sim no)(in_bom yes)(on_board yes)(dnp no)(uuid "6016a636-96e7-5457-8481-85241edb2b02")(property "Reference" "C5" (at 176.784 59.055 0)(effects(font(size 1.14 1.14))(justify left)))(property "Value" "100n" (at 176.784 61.290 0)(effects(font(size 1.14 1.14))(justify left)))(property "Footprint" "Capacitor_SMD:C_0603_1608Metric" (at 170.180 60.960 0)(effects(font(size 1.14 1.14))(justify left)(hide yes)))(pin "1" (uuid "3f640a12-cea1-59b3-83fa-315ffa280112"))(pin "2" (uuid "93b31569-727d-5864-b3db-0ee284489938"))(instances(project "Vocoooder-A1-SMD"(path "/2dd56e10-3db8-5d1d-bf6a-936dc3da739a" (reference "C5")(unit 1)))))
+(wire(pts(xy 170.180 57.150)(xy 170.180 53.340))(stroke(width 0)(type default))(uuid "44f15a1a-cec6-5f8d-b431-f18fa04158f9"))
+(label "DIV"(at 170.180 53.340 0)(effects(font(size 1.16 1.16))(justify left bottom))(uuid "9a472534-c4a6-59ce-8b80-26b13a79ec75"))
+(wire(pts(xy 170.180 64.770)(xy 170.180 68.580))(stroke(width 0)(type default))(uuid "7d1fcb48-dbe9-51b1-92d7-92e242838fb9"))
+(label "GND"(at 170.180 68.580 0)(effects(font(size 1.16 1.16))(justify left bottom))(uuid "9b4b7e3f-472c-5aec-9752-4c0cf7a3ce09"))
+(symbol(lib_id "Amplifier_Operational:LM2904")(at 210.820 60.960 0)(unit 1)(exclude_from_sim no)(in_bom yes)(on_board yes)(dnp no)(uuid "1a810b74-5184-556c-b245-947dba5d2d2c")(property "Reference" "U1" (at 210.820 52.070 0)(effects(font(size 1.14 1.14))))(property "Value" "MCP6022T-I/SN" (at 210.820 54.305 0)(effects(font(size 1.14 1.14))))(property "Footprint" "Package_SO:SOIC-8_3.9x4.9mm_P1.27mm" (at 210.820 60.960 0)(effects(font(size 1.14 1.14))(hide yes)))(pin "1" (uuid "1652d7b6-d4e6-52b5-9d91-1ee50953d51e"))(pin "2" (uuid "aec80c61-2eef-5097-903a-5529a157f230"))(pin "3" (uuid "5df181b8-a636-50f8-a0ef-d0d969a37560"))(instances(project "Vocoooder-A1-SMD"(path "/2dd56e10-3db8-5d1d-bf6a-936dc3da739a" (reference "U1")(unit 1)))))
+(wire(pts(xy 203.200 58.420)(xy 195.580 58.420))(stroke(width 0)(type default))(uuid "c1f9067a-4d77-5f62-8611-55500560dce0"))
+(label "DIV"(at 195.580 58.420 180)(effects(font(size 1.16 1.16))(justify right bottom))(uuid "890c182a-1038-5d71-a755-9912886535e3"))
+(wire(pts(xy 218.440 60.960)(xy 223.520 60.960))(stroke(width 0)(type default))(uuid "36a68ac0-32e3-5ab9-98e8-33a5dc3d71fa"))
+(wire(pts(xy 223.520 60.960)(xy 228.600 60.960))(stroke(width 0)(type default))(uuid "f847de24-b362-5bce-a759-10e8eb656d9c"))
+(label "VM"(at 228.600 60.960 0)(effects(font(size 1.16 1.16))(justify left bottom))(uuid "65753c86-e687-507e-a570-970d36b6b5af"))
+(wire(pts(xy 203.200 63.500)(xy 200.660 63.500))(stroke(width 0)(type default))(uuid "9669f953-c867-5328-81cd-c6846bc13f39"))
+(wire(pts(xy 200.660 63.500)(xy 200.660 71.120))(stroke(width 0)(type default))(uuid "9931c5c5-735c-54ec-972d-3f4568e6354f"))
+(wire(pts(xy 200.660 71.120)(xy 223.520 71.120))(stroke(width 0)(type default))(uuid "34e1e304-465e-59b6-b59e-11299ef7ed52"))
+(wire(pts(xy 223.520 71.120)(xy 223.520 60.960))(stroke(width 0)(type default))(uuid "5f3f2c6f-6f91-5a38-a7d8-0e21ee9510bb"))
+(junction(at 223.520 60.960)(diameter 0)(color 0 0 0 0)(uuid "53189df0-b49b-559a-92fd-1ecc4ab42840"))
+(symbol(lib_id "Amplifier_Operational:LM2904")(at 254.000 60.960 0)(unit 3)(exclude_from_sim no)(in_bom yes)(on_board yes)(dnp no)(uuid "65a68b0c-c060-521a-8bdd-2831d7b19baa")(property "Reference" "U1" (at 259.080 60.960 0)(effects(font(size 1.14 1.14))(justify left)))(property "Value" "MCP6022T-I/SN" (at 259.080 63.195 0)(effects(font(size 1.14 1.14))(justify left)))(property "Footprint" "Package_SO:SOIC-8_3.9x4.9mm_P1.27mm" (at 254.000 60.960 0)(effects(font(size 1.14 1.14))(justify left)(hide yes)))(pin "4" (uuid "b272bdad-432e-5b4d-8e77-79d1a69aef40"))(pin "8" (uuid "58523bee-6cde-53bb-bfdb-14a5fc5f85c3"))(instances(project "Vocoooder-A1-SMD"(path "/2dd56e10-3db8-5d1d-bf6a-936dc3da739a" (reference "U1")(unit 3)))))
+(wire(pts(xy 251.460 53.340)(xy 251.460 48.260))(stroke(width 0)(type default))(uuid "a1048037-0eb9-51c2-b063-621aa876f56f"))
+(label "VA"(at 251.460 48.260 0)(effects(font(size 1.16 1.16))(justify left bottom))(uuid "8bd11301-c708-5345-b7eb-0e048d664de0"))
+(wire(pts(xy 251.460 68.580)(xy 251.460 73.660))(stroke(width 0)(type default))(uuid "b69b10e8-ec19-5e23-b6c7-fc40de57b12f"))
+(label "GND"(at 251.460 73.660 0)(effects(font(size 1.16 1.16))(justify left bottom))(uuid "ccf3073a-5366-583f-9242-6f11b69f196e"))
+(symbol(lib_id "Device:C")(at 281.940 60.960 0)(unit 1)(exclude_from_sim no)(in_bom yes)(on_board yes)(dnp no)(uuid "fabb049c-b3b0-548c-a8c7-72478dcc3c49")(property "Reference" "C2" (at 288.544 59.055 0)(effects(font(size 1.14 1.14))(justify left)))(property "Value" "100n" (at 288.544 61.290 0)(effects(font(size 1.14 1.14))(justify left)))(property "Footprint" "Capacitor_SMD:C_0603_1608Metric" (at 281.940 60.960 0)(effects(font(size 1.14 1.14))(justify left)(hide yes)))(pin "1" (uuid "d4428590-93c2-5a71-b44b-f8b1e104ba3b"))(pin "2" (uuid "aac87f6b-0f38-5037-a7b0-6d22bb8af7d7"))(instances(project "Vocoooder-A1-SMD"(path "/2dd56e10-3db8-5d1d-bf6a-936dc3da739a" (reference "C2")(unit 1)))))
+(wire(pts(xy 281.940 57.150)(xy 281.940 53.340))(stroke(width 0)(type default))(uuid "057c895d-ff6b-5050-8474-635740c72081"))
+(label "VA"(at 281.940 53.340 0)(effects(font(size 1.16 1.16))(justify left bottom))(uuid "c0cb049b-10b8-57bb-bbcf-8c4df7a71896"))
+(wire(pts(xy 281.940 64.770)(xy 281.940 68.580))(stroke(width 0)(type default))(uuid "a8bcfc19-ba28-503d-a14a-c48fe1ac4bd4"))
+(label "GND"(at 281.940 68.580 0)(effects(font(size 1.16 1.16))(justify left bottom))(uuid "d0f36c7d-2421-5293-869d-b6b4cfa0b8b6"))
+(symbol(lib_id "Amplifier_Operational:LM2904")(at 309.880 60.960 0)(unit 3)(exclude_from_sim no)(in_bom yes)(on_board yes)(dnp no)(uuid "cf8ad9b1-7f78-5cfe-9d57-143e8497ac99")(property "Reference" "U2" (at 314.960 60.960 0)(effects(font(size 1.14 1.14))(justify left)))(property "Value" "MCP6022T-I/SN" (at 314.960 63.195 0)(effects(font(size 1.14 1.14))(justify left)))(property "Footprint" "Package_SO:SOIC-8_3.9x4.9mm_P1.27mm" (at 309.880 60.960 0)(effects(font(size 1.14 1.14))(justify left)(hide yes)))(pin "4" (uuid "6773faa2-d196-53ff-9074-536c29919f01"))(pin "8" (uuid "f5ef824b-55d7-573c-869b-08b342755ff4"))(instances(project "Vocoooder-A1-SMD"(path "/2dd56e10-3db8-5d1d-bf6a-936dc3da739a" (reference "U2")(unit 3)))))
+(wire(pts(xy 307.340 53.340)(xy 307.340 48.260))(stroke(width 0)(type default))(uuid "46f3a9f5-29d1-50c3-9099-3ea428125f5d"))
+(label "VA"(at 307.340 48.260 0)(effects(font(size 1.16 1.16))(justify left bottom))(uuid "43e4331e-051c-578d-b104-3ccadcac4b70"))
+(wire(pts(xy 307.340 68.580)(xy 307.340 73.660))(stroke(width 0)(type default))(uuid "e3d271bf-bdb9-55bc-9df6-3d565ab2d163"))
+(label "GND"(at 307.340 73.660 0)(effects(font(size 1.16 1.16))(justify left bottom))(uuid "0f8759d3-de5e-52d9-9731-b8046553ed2a"))
+(symbol(lib_id "Device:C")(at 337.820 60.960 0)(unit 1)(exclude_from_sim no)(in_bom yes)(on_board yes)(dnp no)(uuid "62a0f58a-10fe-5020-bdb5-bc098745d8e5")(property "Reference" "C3" (at 344.424 59.055 0)(effects(font(size 1.14 1.14))(justify left)))(property "Value" "100n" (at 344.424 61.290 0)(effects(font(size 1.14 1.14))(justify left)))(property "Footprint" "Capacitor_SMD:C_0603_1608Metric" (at 337.820 60.960 0)(effects(font(size 1.14 1.14))(justify left)(hide yes)))(pin "1" (uuid "74dceb96-0211-586e-99a2-1829a3bef5a7"))(pin "2" (uuid "6e026299-acb9-5f24-97a7-b01af362da9b"))(instances(project "Vocoooder-A1-SMD"(path "/2dd56e10-3db8-5d1d-bf6a-936dc3da739a" (reference "C3")(unit 1)))))
+(wire(pts(xy 337.820 57.150)(xy 337.820 53.340))(stroke(width 0)(type default))(uuid "1dc9c098-823d-55e2-a023-4cf0fddd9716"))
+(label "VA"(at 337.820 53.340 0)(effects(font(size 1.16 1.16))(justify left bottom))(uuid "ca8ab38a-34a9-5d89-b13e-1df0ff2b7ce7"))
+(wire(pts(xy 337.820 64.770)(xy 337.820 68.580))(stroke(width 0)(type default))(uuid "77909ad8-d195-541e-8a26-1dc68eaa8226"))
+(label "GND"(at 337.820 68.580 0)(effects(font(size 1.16 1.16))(justify left bottom))(uuid "eef74e0c-c524-5da2-9e74-e97836c95efc"))
+(symbol(lib_id "Connector_Generic:Conn_01x03")(at 378.460 60.960 0)(unit 1)(exclude_from_sim no)(in_bom no)(on_board yes)(dnp no)(uuid "23021457-ae27-5fdc-82fd-729afc165d65")(property "Reference" "J5" (at 385.064 59.055 0)(effects(font(size 1.14 1.14))(justify left)))(property "Value" "METER" (at 385.064 61.290 0)(effects(font(size 1.14 1.14))(justify left)))(property "Footprint" "Connector_PinHeader_2.54mm:PinHeader_1x03_P2.54mm_Vertical" (at 378.460 60.960 0)(effects(font(size 1.14 1.14))(justify left)(hide yes)))(pin "1" (uuid "3d9b5979-392e-5e4b-8839-9dcef3e7c8f5"))(pin "2" (uuid "75067dff-3bc0-5dde-b01f-7c20763bdd58"))(pin "3" (uuid "f0e43c16-4037-53f0-a08b-edf99199a1ff"))(instances(project "Vocoooder-A1-SMD"(path "/2dd56e10-3db8-5d1d-bf6a-936dc3da739a" (reference "J5")(unit 1)))))
+(wire(pts(xy 373.380 58.420)(xy 365.760 58.420))(stroke(width 0)(type default))(uuid "867765c1-b240-589a-b898-d916516063b2"))
+(label "GND"(at 365.760 58.420 180)(effects(font(size 1.16 1.16))(justify right bottom))(uuid "a24d9d02-dbe3-5885-8dce-2ece6f4f0cee"))
+(wire(pts(xy 373.380 60.960)(xy 365.760 60.960))(stroke(width 0)(type default))(uuid "0953e314-5338-5e70-b85c-5f8f879a86c4"))
+(label "VM"(at 365.760 60.960 180)(effects(font(size 1.16 1.16))(justify right bottom))(uuid "7c5b455a-721f-5c43-be51-4f06dc8ca48d"))
+(wire(pts(xy 373.380 63.500)(xy 365.760 63.500))(stroke(width 0)(type default))(uuid "7b57a191-c298-56db-b991-4c8702d6ca1d"))
+(label "VA"(at 365.760 63.500 180)(effects(font(size 1.16 1.16))(justify right bottom))(uuid "a9019bb2-0f95-51a3-8c46-abd04af8759f"))
+(symbol(lib_id "power:PWR_FLAG")(at 266.700 83.820 0)(unit 1)(exclude_from_sim no)(in_bom no)(on_board no)(dnp no)(uuid "164d2721-00d1-51b9-87b9-f216b80010f5")(property "Reference" "#FLG01" (at 266.700 75.438 0)(effects(font(size 1.14 1.14))(hide yes)))(property "Value" "PWR_FLAG" (at 266.700 77.673 0)(effects(font(size 1.14 1.14))(hide yes)))(property "Footprint" "" (at 266.700 83.820 0)(effects(font(size 1.14 1.14))(hide yes)))(pin "1" (uuid "330a2209-e382-5e45-9582-2d3d15502830"))(instances(project "Vocoooder-A1-SMD"(path "/2dd56e10-3db8-5d1d-bf6a-936dc3da739a" (reference "#FLG01")(unit 1)))))
+(wire(pts(xy 266.700 83.820)(xy 266.700 86.360))(stroke(width 0)(type default))(uuid "de60f49e-a5ee-5354-a501-50765fab3e03"))
+(label "VA"(at 266.700 86.360 0)(effects(font(size 1.16 1.16))(justify left bottom))(uuid "a34079d7-aed0-5207-a941-f3f6d6b3af5b"))
+(symbol(lib_id "power:PWR_FLAG")(at 302.260 83.820 0)(unit 1)(exclude_from_sim no)(in_bom no)(on_board no)(dnp no)(uuid "d29de62e-9104-5108-9239-104c7784a6f6")(property "Reference" "#FLG02" (at 302.260 75.438 0)(effects(font(size 1.14 1.14))(hide yes)))(property "Value" "PWR_FLAG" (at 302.260 77.673 0)(effects(font(size 1.14 1.14))(hide yes)))(property "Footprint" "" (at 302.260 83.820 0)(effects(font(size 1.14 1.14))(hide yes)))(pin "1" (uuid "dde0bedf-94fc-5bc2-91a7-362f91dc5b4c"))(instances(project "Vocoooder-A1-SMD"(path "/2dd56e10-3db8-5d1d-bf6a-936dc3da739a" (reference "#FLG02")(unit 1)))))
+(wire(pts(xy 302.260 83.820)(xy 302.260 86.360))(stroke(width 0)(type default))(uuid "63fdc774-77ed-517b-87a6-068682555deb"))
+(label "GND"(at 302.260 86.360 0)(effects(font(size 1.16 1.16))(justify left bottom))(uuid "a15e481d-8aa8-5e1d-859f-b7a839f4c866"))
+(text "VA powers both SOIC-8 amplifiers. VM is a buffered half-supply reference. Never connect VM to a jack sleeve." (exclude_from_sim no)(at 17.780 86.360 0)(effects(font(size 1.27 1.27))(justify left bottom))(uuid "075e75d8-48ea-5ef0-ba9d-da178bc9bafb"))
+(text "02    GUITAR   /   HIGH IMPEDANCE INPUT" (exclude_from_sim no)(at 17.780 101.600 0)(effects(font(size 1.85 1.85)(bold yes))(justify left bottom))(uuid "59d38660-ee38-595e-a8d6-081a052e5152"))
+(symbol(lib_id "Connector_Generic:Conn_01x02")(at 35.560 129.540 0)(unit 1)(exclude_from_sim no)(in_bom no)(on_board yes)(dnp no)(uuid "dcc2f121-75cd-50db-858f-20bda1b50353")(property "Reference" "J2" (at 42.164 127.635 0)(effects(font(size 1.14 1.14))(justify left)))(property "Value" "IN" (at 42.164 129.870 0)(effects(font(size 1.14 1.14))(justify left)))(property "Footprint" "Connector_PinHeader_2.54mm:PinHeader_1x02_P2.54mm_Vertical" (at 35.560 129.540 0)(effects(font(size 1.14 1.14))(justify left)(hide yes)))(pin "1" (uuid "2875368a-3ad3-5a70-af57-1fffa6488a56"))(pin "2" (uuid "b0b8875f-d95d-58db-8e24-e9d4ed73c42a"))(instances(project "Vocoooder-A1-SMD"(path "/2dd56e10-3db8-5d1d-bf6a-936dc3da739a" (reference "J2")(unit 1)))))
+(wire(pts(xy 30.480 129.540)(xy 22.860 129.540))(stroke(width 0)(type default))(uuid "ed39d29c-92b4-50b3-9efd-8d44161a7a52"))
+(label "TIP"(at 22.860 129.540 180)(effects(font(size 1.16 1.16))(justify right bottom))(uuid "2849b231-89f9-5f56-b149-b1ebf2ebf92d"))
+(wire(pts(xy 30.480 132.080)(xy 22.860 132.080))(stroke(width 0)(type default))(uuid "b4d289a8-53a7-5c79-ba16-1e958001da11"))
+(label "GND"(at 22.860 132.080 180)(effects(font(size 1.16 1.16))(justify right bottom))(uuid "18eea6d1-3ef2-5a10-8e11-31e259acc11a"))
+(symbol(lib_id "Device:R")(at 63.500 129.540 90)(unit 1)(exclude_from_sim no)(in_bom yes)(on_board yes)(dnp no)(uuid "eb782e19-259d-5346-bf30-df96ab6ba6c0")(property "Reference" "R4" (at 63.500 121.158 90)(effects(font(size 1.14 1.14))))(property "Value" "4k7" (at 63.500 123.393 90)(effects(font(size 1.14 1.14))))(property "Footprint" "Resistor_SMD:R_0603_1608Metric" (at 63.500 129.540 90)(effects(font(size 1.14 1.14))(hide yes)))(pin "1" (uuid "66992b56-a739-5ba3-b4ca-05d70c07b379"))(pin "2" (uuid "0c20e280-fa85-5172-a069-0400a802c0a4"))(instances(project "Vocoooder-A1-SMD"(path "/2dd56e10-3db8-5d1d-bf6a-936dc3da739a" (reference "R4")(unit 1)))))
+(wire(pts(xy 59.690 129.540)(xy 57.150 129.540))(stroke(width 0)(type default))(uuid "85b2d456-bbfb-5b92-b240-e0d5f6c8607a"))
+(label "TIP"(at 57.150 129.540 180)(effects(font(size 1.16 1.16))(justify right bottom))(uuid "6eb1e0c9-66b5-5ff0-8014-422831e95fc9"))
+(wire(pts(xy 67.310 129.540)(xy 69.850 129.540))(stroke(width 0)(type default))(uuid "420085ad-11b6-5ca8-b663-007f5f37fce0"))
+(label "AC"(at 69.850 129.540 0)(effects(font(size 1.16 1.16))(justify left bottom))(uuid "ddfc9f9c-4e64-5620-8365-d8434c516085"))
+(symbol(lib_id "Device:C")(at 96.520 129.540 90)(unit 1)(exclude_from_sim no)(in_bom yes)(on_board yes)(dnp no)(uuid "fe32ddc0-458f-5e75-880c-52e5f499c1be")(property "Reference" "C6" (at 96.520 121.158 90)(effects(font(size 1.14 1.14))))(property "Value" "100n" (at 96.520 123.393 90)(effects(font(size 1.14 1.14))))(property "Footprint" "Capacitor_SMD:C_0603_1608Metric" (at 96.520 129.540 90)(effects(font(size 1.14 1.14))(hide yes)))(pin "1" (uuid "cfebf5f5-684c-5ee5-82cd-03ae27873dfa"))(pin "2" (uuid "2d2630b0-1503-56d0-acda-d6a5cf53d15b"))(instances(project "Vocoooder-A1-SMD"(path "/2dd56e10-3db8-5d1d-bf6a-936dc3da739a" (reference "C6")(unit 1)))))
+(wire(pts(xy 92.710 129.540)(xy 90.170 129.540))(stroke(width 0)(type default))(uuid "133ed72a-3a28-5942-af35-259182657a12"))
+(label "AC"(at 90.170 129.540 180)(effects(font(size 1.16 1.16))(justify right bottom))(uuid "62c8957b-e855-59a2-bc75-784fa7af0ee3"))
+(wire(pts(xy 100.330 129.540)(xy 102.870 129.540))(stroke(width 0)(type default))(uuid "1aa373a3-7016-5445-a5b1-3b60c3a7215e"))
+(label "HI"(at 102.870 129.540 0)(effects(font(size 1.16 1.16))(justify left bottom))(uuid "ddc3a98b-9325-5156-87ef-a5957a793b40"))
+(symbol(lib_id "Device:R")(at 121.920 129.540 0)(unit 1)(exclude_from_sim no)(in_bom yes)(on_board yes)(dnp no)(uuid "67cc944e-49be-5f38-9ce1-e03e24e9ceba")(property "Reference" "R5" (at 128.524 127.635 0)(effects(font(size 1.14 1.14))(justify left)))(property "Value" "1M" (at 128.524 129.870 0)(effects(font(size 1.14 1.14))(justify left)))(property "Footprint" "Resistor_SMD:R_0603_1608Metric" (at 121.920 129.540 0)(effects(font(size 1.14 1.14))(justify left)(hide yes)))(pin "1" (uuid "4771b1d5-ecef-51fb-89b0-73c2f625d398"))(pin "2" (uuid "c8c8d278-a3dd-5935-a1a6-2dbe95d8dd33"))(instances(project "Vocoooder-A1-SMD"(path "/2dd56e10-3db8-5d1d-bf6a-936dc3da739a" (reference "R5")(unit 1)))))
+(wire(pts(xy 121.920 125.730)(xy 121.920 121.920))(stroke(width 0)(type default))(uuid "658e705a-51d8-5f62-b3be-87c01dfd0852"))
+(label "HI"(at 121.920 121.920 0)(effects(font(size 1.16 1.16))(justify left bottom))(uuid "a85d8451-5aba-57ba-ac75-648b30c2e8e5"))
+(wire(pts(xy 121.920 133.350)(xy 121.920 137.160))(stroke(width 0)(type default))(uuid "eeed6e50-944f-5d80-97fa-0be33cb0d644"))
+(label "VM"(at 121.920 137.160 0)(effects(font(size 1.16 1.16))(justify left bottom))(uuid "8de1468e-056b-581c-84fe-3d32012f6959"))
+(symbol(lib_id "Device:C")(at 147.320 129.540 0)(unit 1)(exclude_from_sim no)(in_bom yes)(on_board yes)(dnp no)(uuid "b811a0a9-ef7f-5855-be26-14ccbf435827")(property "Reference" "C7" (at 153.924 127.635 0)(effects(font(size 1.14 1.14))(justify left)))(property "Value" "47p" (at 153.924 129.870 0)(effects(font(size 1.14 1.14))(justify left)))(property "Footprint" "Capacitor_SMD:C_0603_1608Metric" (at 147.320 129.540 0)(effects(font(size 1.14 1.14))(justify left)(hide yes)))(pin "1" (uuid "83b70f4d-5a82-5527-b69b-20e3159e656b"))(pin "2" (uuid "c6218f9a-ae82-5174-8aaf-f4bee52f9205"))(instances(project "Vocoooder-A1-SMD"(path "/2dd56e10-3db8-5d1d-bf6a-936dc3da739a" (reference "C7")(unit 1)))))
+(wire(pts(xy 147.320 125.730)(xy 147.320 121.920))(stroke(width 0)(type default))(uuid "327fabd7-b9f3-570a-8f24-70901fb7b0b8"))
+(label "HI"(at 147.320 121.920 0)(effects(font(size 1.16 1.16))(justify left bottom))(uuid "908603d2-f1f1-5b58-ae9c-8478018a8148"))
+(wire(pts(xy 147.320 133.350)(xy 147.320 137.160))(stroke(width 0)(type default))(uuid "2b1238ce-1a4b-51a2-93d4-986e20b7a45a"))
+(label "GND"(at 147.320 137.160 0)(effects(font(size 1.16 1.16))(justify left bottom))(uuid "4a0a48ba-a27f-526d-8cf8-dccf5971c940"))
+(symbol(lib_id "Device:D")(at 170.180 129.540 270)(unit 1)(exclude_from_sim no)(in_bom yes)(on_board yes)(dnp no)(uuid "b53d4f18-9ae1-527f-93f4-0bdbc1494e97")(property "Reference" "D1" (at 179.832 127.635 90)(effects(font(size 1.14 1.14))))(property "Value" "1N4148WS" (at 179.832 129.870 90)(effects(font(size 1.14 1.14))))(property "Footprint" "Diode_SMD:D_SOD-323" (at 170.180 129.540 90)(effects(font(size 1.14 1.14))(hide yes)))(pin "1" (uuid "3bd37f46-eef2-57ad-b5df-a94b56e86f15"))(pin "2" (uuid "ad2d07c3-0205-5855-98fd-82252b492bec"))(instances(project "Vocoooder-A1-SMD"(path "/2dd56e10-3db8-5d1d-bf6a-936dc3da739a" (reference "D1")(unit 1)))))
+(wire(pts(xy 170.180 125.730)(xy 170.180 121.920))(stroke(width 0)(type default))(uuid "8036565b-65bd-52ba-80ad-c745dd2e31b5"))
+(label "VA"(at 170.180 121.920 0)(effects(font(size 1.16 1.16))(justify left bottom))(uuid "a67bb018-bdff-5033-ad1a-9d22c579ef90"))
+(wire(pts(xy 170.180 133.350)(xy 170.180 137.160))(stroke(width 0)(type default))(uuid "d4b00cff-df4b-567e-87b8-44ea9337f803"))
+(label "HI"(at 170.180 137.160 0)(effects(font(size 1.16 1.16))(justify left bottom))(uuid "74ecc837-5f23-534a-a317-eaea8bcd5484"))
+(symbol(lib_id "Device:D")(at 195.580 129.540 270)(unit 1)(exclude_from_sim no)(in_bom yes)(on_board yes)(dnp no)(uuid "f87b68c4-a917-5cbd-9518-2740eb0ef9f4")(property "Reference" "D2" (at 205.232 127.635 90)(effects(font(size 1.14 1.14))))(property "Value" "1N4148WS" (at 205.232 129.870 90)(effects(font(size 1.14 1.14))))(property "Footprint" "Diode_SMD:D_SOD-323" (at 195.580 129.540 90)(effects(font(size 1.14 1.14))(hide yes)))(pin "1" (uuid "b16a53d3-719e-5cea-8451-50dbbe66e645"))(pin "2" (uuid "641e1552-91d7-5715-a58a-54d0522f88af"))(instances(project "Vocoooder-A1-SMD"(path "/2dd56e10-3db8-5d1d-bf6a-936dc3da739a" (reference "D2")(unit 1)))))
+(wire(pts(xy 195.580 125.730)(xy 195.580 121.920))(stroke(width 0)(type default))(uuid "0e47c3b0-3a66-5794-837c-d2e6b6a837c3"))
+(label "HI"(at 195.580 121.920 0)(effects(font(size 1.16 1.16))(justify left bottom))(uuid "aa3796fe-108f-508f-aec1-91171974e8d4"))
+(wire(pts(xy 195.580 133.350)(xy 195.580 137.160))(stroke(width 0)(type default))(uuid "e5a4f9da-63cf-59f5-939f-dd7a35fa0ee8"))
+(label "GND"(at 195.580 137.160 0)(effects(font(size 1.16 1.16))(justify left bottom))(uuid "081bee5e-2bc0-5131-9e1f-cfffec7f5e7a"))
+(symbol(lib_id "Amplifier_Operational:LM2904")(at 231.140 129.540 0)(unit 2)(exclude_from_sim no)(in_bom yes)(on_board yes)(dnp no)(uuid "dd478f30-bd38-516a-9937-815f3751f2da")(property "Reference" "U1" (at 231.140 120.650 0)(effects(font(size 1.14 1.14))))(property "Value" "MCP6022T-I/SN" (at 231.140 122.885 0)(effects(font(size 1.14 1.14))))(property "Footprint" "Package_SO:SOIC-8_3.9x4.9mm_P1.27mm" (at 231.140 129.540 0)(effects(font(size 1.14 1.14))(hide yes)))(pin "5" (uuid "06e64585-f857-5f11-9fe4-883f29ebc28f"))(pin "6" (uuid "ff42e7e9-e0c5-5af6-9547-7ba3c6c8e086"))(pin "7" (uuid "31ad0217-a0b9-5d7e-a36a-293749521487"))(instances(project "Vocoooder-A1-SMD"(path "/2dd56e10-3db8-5d1d-bf6a-936dc3da739a" (reference "U1")(unit 2)))))
+(wire(pts(xy 223.520 127.000)(xy 215.900 127.000))(stroke(width 0)(type default))(uuid "cc6fe114-621d-5d6a-acca-509b3c633684"))
+(label "HI"(at 215.900 127.000 180)(effects(font(size 1.16 1.16))(justify right bottom))(uuid "15b10474-5e13-5dec-a013-9879de7860eb"))
+(wire(pts(xy 238.760 129.540)(xy 243.840 129.540))(stroke(width 0)(type default))(uuid "19ecfc68-ef73-5e82-84c6-40de45603821"))
+(wire(pts(xy 243.840 129.540)(xy 248.920 129.540))(stroke(width 0)(type default))(uuid "fb9dae6f-e813-587b-86c1-ed6a57e13b2e"))
+(label "PRE"(at 248.920 129.540 0)(effects(font(size 1.16 1.16))(justify left bottom))(uuid "1191592a-6034-505c-883c-edf16d089729"))
+(wire(pts(xy 223.520 132.080)(xy 220.980 132.080))(stroke(width 0)(type default))(uuid "6d2713a2-f627-585e-b3e2-a2f10202758e"))
+(wire(pts(xy 220.980 132.080)(xy 220.980 139.700))(stroke(width 0)(type default))(uuid "54bf164b-a5b2-513d-b29e-cf9683ad27bc"))
+(wire(pts(xy 220.980 139.700)(xy 243.840 139.700))(stroke(width 0)(type default))(uuid "a2188d71-6045-5e86-9312-e7ff0a98a5b9"))
+(wire(pts(xy 243.840 139.700)(xy 243.840 129.540))(stroke(width 0)(type default))(uuid "1cb57f98-3ba4-547e-93c9-0f1b6eaa5ba9"))
+(junction(at 243.840 129.540)(diameter 0)(color 0 0 0 0)(uuid "b856014e-572d-5938-9d56-586a4e8e8be4"))
+(symbol(lib_id "Device:C")(at 269.240 129.540 90)(unit 1)(exclude_from_sim no)(in_bom yes)(on_board yes)(dnp no)(uuid "27db39d8-c83e-5c88-a370-d06bbbafd5f1")(property "Reference" "C8" (at 269.240 121.158 90)(effects(font(size 1.14 1.14))))(property "Value" "10u" (at 269.240 123.393 90)(effects(font(size 1.14 1.14))))(property "Footprint" "Capacitor_SMD:C_0805_2012Metric" (at 269.240 129.540 90)(effects(font(size 1.14 1.14))(hide yes)))(pin "1" (uuid "f459af7c-28e0-59c3-b06f-48e9bcdae9db"))(pin "2" (uuid "daa03be8-5c3a-5dbf-a990-59a0c5397e51"))(instances(project "Vocoooder-A1-SMD"(path "/2dd56e10-3db8-5d1d-bf6a-936dc3da739a" (reference "C8")(unit 1)))))
+(wire(pts(xy 265.430 129.540)(xy 262.890 129.540))(stroke(width 0)(type default))(uuid "450d16c8-15e5-5a6c-807c-2b967699265e"))
+(label "PRE"(at 262.890 129.540 180)(effects(font(size 1.16 1.16))(justify right bottom))(uuid "a4c4e60d-97e2-5314-8d1c-1fa5afbdca1f"))
+(wire(pts(xy 273.050 129.540)(xy 275.590 129.540))(stroke(width 0)(type default))(uuid "3089fca1-c679-5ca1-bf43-53dc4436f658"))
+(label "COUP"(at 275.590 129.540 0)(effects(font(size 1.16 1.16))(justify left bottom))(uuid "318ceddc-95e7-5a2c-8d74-f5325370b6a7"))
+(symbol(lib_id "Device:R")(at 299.720 129.540 90)(unit 1)(exclude_from_sim no)(in_bom yes)(on_board yes)(dnp no)(uuid "d426d208-6dac-5d55-9ad1-3f8b23efdd46")(property "Reference" "R6" (at 299.720 121.158 90)(effects(font(size 1.14 1.14))))(property "Value" "4k7" (at 299.720 123.393 90)(effects(font(size 1.14 1.14))))(property "Footprint" "Resistor_SMD:R_0603_1608Metric" (at 299.720 129.540 90)(effects(font(size 1.14 1.14))(hide yes)))(pin "1" (uuid "b73fe9ca-41dc-5673-a264-12b3e4300614"))(pin "2" (uuid "e1c5fc2a-fb4e-55e3-8450-e2061b6ce267"))(instances(project "Vocoooder-A1-SMD"(path "/2dd56e10-3db8-5d1d-bf6a-936dc3da739a" (reference "R6")(unit 1)))))
+(wire(pts(xy 295.910 129.540)(xy 293.370 129.540))(stroke(width 0)(type default))(uuid "0389c8a3-c78d-5a63-9fe6-b20776e2da0d"))
+(label "COUP"(at 293.370 129.540 180)(effects(font(size 1.16 1.16))(justify right bottom))(uuid "78b0f253-608e-53e9-8e57-251a5770feba"))
+(wire(pts(xy 303.530 129.540)(xy 306.070 129.540))(stroke(width 0)(type default))(uuid "59409208-61d3-5591-8cc0-c13735a13459"))
+(label "ATT"(at 306.070 129.540 0)(effects(font(size 1.16 1.16))(justify left bottom))(uuid "9f29cabe-4b71-57eb-91be-679ac5e8411f"))
+(symbol(lib_id "Device:R_Potentiometer")(at 327.660 129.540 180)(unit 1)(exclude_from_sim no)(in_bom yes)(on_board yes)(dnp no)(uuid "480a0191-7120-52e4-8fa2-af8de360c3b4")(property "Reference" "RV1" (at 338.836 127.635 0)(effects(font(size 1.14 1.14))))(property "Value" "10k TC33X" (at 338.836 129.870 0)(effects(font(size 1.14 1.14))))(property "Footprint" "Potentiometer_SMD:Potentiometer_Bourns_TC33X_Vertical" (at 338.836 129.540 0)(effects(font(size 1.14 1.14))(hide yes)))(pin "1" (uuid "c7b49b13-03d2-5d01-ba10-886731f8dbdf"))(pin "2" (uuid "d3a20261-a9a9-5014-9cd7-5f7d8b216caf"))(pin "3" (uuid "7e753235-291e-573b-af98-19d3584ba037"))(instances(project "Vocoooder-A1-SMD"(path "/2dd56e10-3db8-5d1d-bf6a-936dc3da739a" (reference "RV1")(unit 1)))))
+(wire(pts(xy 327.660 125.730)(xy 327.660 121.920))(stroke(width 0)(type default))(uuid "a3198e07-109d-531c-9088-9a449aec0c22"))
+(label "ATT"(at 327.660 121.920 0)(effects(font(size 1.16 1.16))(justify left bottom))(uuid "2d609551-e0de-54b7-87a2-35cf1869fd4a"))
+(wire(pts(xy 327.660 133.350)(xy 327.660 137.160))(stroke(width 0)(type default))(uuid "71c26cee-f15b-5b38-9a59-f8866eaa361e"))
+(label "GND"(at 327.660 137.160 0)(effects(font(size 1.16 1.16))(justify left bottom))(uuid "69dabe31-421c-5dae-9a56-321d6cbab74a"))
+(wire(pts(xy 323.850 129.540)(xy 317.500 129.540))(stroke(width 0)(type default))(uuid "38de3205-1754-5a72-9c9f-8811acb4d998"))
+(label "TRIM"(at 317.500 129.540 180)(effects(font(size 1.16 1.16))(justify right bottom))(uuid "49d27063-3b55-5f3f-83d9-059b0f9682bf"))
+(symbol(lib_id "Device:R")(at 360.680 129.540 90)(unit 1)(exclude_from_sim no)(in_bom yes)(on_board yes)(dnp no)(uuid "2eee5b2d-6b0f-5198-ad2f-8b6929216e45")(property "Reference" "R7" (at 360.680 121.158 90)(effects(font(size 1.14 1.14))))(property "Value" "1k" (at 360.680 123.393 90)(effects(font(size 1.14 1.14))))(property "Footprint" "Resistor_SMD:R_0603_1608Metric" (at 360.680 129.540 90)(effects(font(size 1.14 1.14))(hide yes)))(pin "1" (uuid "f0c54ee0-ae1b-5763-aaa6-310b2e678b4c"))(pin "2" (uuid "cb5567dc-599e-5e28-825b-d078b4fbf6bf"))(instances(project "Vocoooder-A1-SMD"(path "/2dd56e10-3db8-5d1d-bf6a-936dc3da739a" (reference "R7")(unit 1)))))
+(wire(pts(xy 356.870 129.540)(xy 354.330 129.540))(stroke(width 0)(type default))(uuid "d691310b-633c-53cc-9edc-1f3e8bc1ef67"))
+(label "TRIM"(at 354.330 129.540 180)(effects(font(size 1.16 1.16))(justify right bottom))(uuid "cb007c79-dcba-5bff-ba80-1360ad5a693d"))
+(wire(pts(xy 364.490 129.540)(xy 367.030 129.540))(stroke(width 0)(type default))(uuid "e5e72ee7-724d-5fbf-a0de-1b8404ce91a3"))
+(label "ADC"(at 367.030 129.540 0)(effects(font(size 1.16 1.16))(justify left bottom))(uuid "15c56d3e-834d-50c8-8992-417d3b483ee4"))
+(symbol(lib_id "Device:D")(at 381.000 121.920 270)(unit 1)(exclude_from_sim no)(in_bom yes)(on_board yes)(dnp no)(uuid "1f3c2873-eac4-5200-bf5f-840cd9bdafc1")(property "Reference" "D3" (at 390.652 120.015 90)(effects(font(size 1.14 1.14))))(property "Value" "1N4148WS" (at 390.652 122.250 90)(effects(font(size 1.14 1.14))))(property "Footprint" "Diode_SMD:D_SOD-323" (at 381.000 121.920 90)(effects(font(size 1.14 1.14))(hide yes)))(pin "1" (uuid "d5e3611c-8621-5720-b727-92444b70d3b8"))(pin "2" (uuid "78c57690-c90d-5a94-9422-cba98a6aaab1"))(instances(project "Vocoooder-A1-SMD"(path "/2dd56e10-3db8-5d1d-bf6a-936dc3da739a" (reference "D3")(unit 1)))))
+(wire(pts(xy 381.000 118.110)(xy 381.000 114.300))(stroke(width 0)(type default))(uuid "f4a7bf42-52bb-5e8a-84ac-1d4a5f9bf00e"))
+(label "ADC"(at 381.000 114.300 0)(effects(font(size 1.16 1.16))(justify left bottom))(uuid "1e69550d-c30d-569f-916b-79e340a9fb61"))
+(wire(pts(xy 381.000 125.730)(xy 381.000 129.540))(stroke(width 0)(type default))(uuid "b6b65ebc-8c38-5a65-b158-100f17f97d3e"))
+(label "GND"(at 381.000 129.540 0)(effects(font(size 1.16 1.16))(justify left bottom))(uuid "aea3c327-5239-5621-8c47-492f15e8a888"))
+(symbol(lib_id "Device:D")(at 381.000 144.780 270)(unit 1)(exclude_from_sim no)(in_bom yes)(on_board yes)(dnp no)(uuid "1aed9bb9-0fd6-56a6-883d-2cb2fbc3f639")(property "Reference" "D4" (at 390.652 142.875 90)(effects(font(size 1.14 1.14))))(property "Value" "1N4148WS" (at 390.652 145.110 90)(effects(font(size 1.14 1.14))))(property "Footprint" "Diode_SMD:D_SOD-323" (at 381.000 144.780 90)(effects(font(size 1.14 1.14))(hide yes)))(pin "1" (uuid "a4dc9e38-86f8-5230-b4d7-e03d2a5dd5b0"))(pin "2" (uuid "95294843-399f-590f-99cb-62f2e033ab73"))(instances(project "Vocoooder-A1-SMD"(path "/2dd56e10-3db8-5d1d-bf6a-936dc3da739a" (reference "D4")(unit 1)))))
+(wire(pts(xy 381.000 140.970)(xy 381.000 137.160))(stroke(width 0)(type default))(uuid "86e3df27-5f6b-5dfc-ae71-f81c0c012008"))
+(label "GND"(at 381.000 137.160 0)(effects(font(size 1.16 1.16))(justify left bottom))(uuid "decae4ce-3f58-56e6-b4c3-f6be130cdf89"))
+(wire(pts(xy 381.000 148.590)(xy 381.000 152.400))(stroke(width 0)(type default))(uuid "873c7cac-3b14-5231-a2d3-bc93a4affa11"))
+(label "ADC"(at 381.000 152.400 0)(effects(font(size 1.16 1.16))(justify left bottom))(uuid "d306518e-bbc8-51c0-9a66-b63c644ce6f9"))
+(text "RV1   Start at minimum. Set loudest pick to 8200-16400 peak on the serial meter. D3/D4 are coarse clamps." (exclude_from_sim no)(at 17.780 152.400 0)(effects(font(size 1.27 1.27))(justify left bottom))(uuid "0c3cd8fc-1318-5a63-a47e-ecd1df51e2e4"))
+(text "03    DAC   /   DIFFERENTIAL RECEIVER   +   LEVEL" (exclude_from_sim no)(at 17.780 170.180 0)(effects(font(size 1.85 1.85)(bold yes))(justify left bottom))(uuid "ee0fd276-8e6f-5d67-aef5-58ea567a7ee2"))
+(symbol(lib_id "Device:C")(at 38.100 190.500 90)(unit 1)(exclude_from_sim no)(in_bom yes)(on_board yes)(dnp no)(uuid "03ad232f-b61b-53fc-b4ce-b0f7b8016747")(property "Reference" "C9" (at 38.100 182.118 90)(effects(font(size 1.14 1.14))))(property "Value" "1u" (at 38.100 184.353 90)(effects(font(size 1.14 1.14))))(property "Footprint" "Capacitor_SMD:C_0805_2012Metric" (at 38.100 190.500 90)(effects(font(size 1.14 1.14))(hide yes)))(pin "1" (uuid "fd1a2ad9-621b-5a59-82f1-6aebf22b71f7"))(pin "2" (uuid "d5df02f9-27b2-5737-9279-be501486f7ce"))(instances(project "Vocoooder-A1-SMD"(path "/2dd56e10-3db8-5d1d-bf6a-936dc3da739a" (reference "C9")(unit 1)))))
+(wire(pts(xy 34.290 190.500)(xy 31.750 190.500))(stroke(width 0)(type default))(uuid "37efe1e5-cabe-572c-8511-9e72269c1540"))
+(label "DAC_P"(at 31.750 190.500 180)(effects(font(size 1.16 1.16))(justify right bottom))(uuid "1dd4a2a3-044b-56df-9301-4354ec605dc6"))
+(wire(pts(xy 41.910 190.500)(xy 44.450 190.500))(stroke(width 0)(type default))(uuid "adc492d7-af07-564e-96d5-eb567a2d436e"))
+(label "AC_P"(at 44.450 190.500 0)(effects(font(size 1.16 1.16))(justify left bottom))(uuid "a0ddc4c5-3af5-5482-ac8c-8e5c41595ed4"))
+(symbol(lib_id "Device:C")(at 38.100 215.900 90)(unit 1)(exclude_from_sim no)(in_bom yes)(on_board yes)(dnp no)(uuid "8aaf46d0-73a5-5f86-abc6-3075399efb64")(property "Reference" "C10" (at 38.100 207.518 90)(effects(font(size 1.14 1.14))))(property "Value" "1u" (at 38.100 209.753 90)(effects(font(size 1.14 1.14))))(property "Footprint" "Capacitor_SMD:C_0805_2012Metric" (at 38.100 215.900 90)(effects(font(size 1.14 1.14))(hide yes)))(pin "1" (uuid "822667e4-6a0a-5de9-bbb2-d41805d9a01e"))(pin "2" (uuid "590fd30b-7481-5f57-a11e-28afcfc47208"))(instances(project "Vocoooder-A1-SMD"(path "/2dd56e10-3db8-5d1d-bf6a-936dc3da739a" (reference "C10")(unit 1)))))
+(wire(pts(xy 34.290 215.900)(xy 31.750 215.900))(stroke(width 0)(type default))(uuid "a47d6a32-1176-5298-a7c3-0164cbc4dd12"))
+(label "DAC_N"(at 31.750 215.900 180)(effects(font(size 1.16 1.16))(justify right bottom))(uuid "8484bbc3-756b-5a2a-bb0c-753b8ba0c6ce"))
+(wire(pts(xy 41.910 215.900)(xy 44.450 215.900))(stroke(width 0)(type default))(uuid "eb6e590d-9b19-5570-b4b3-5e3e617ee5f2"))
+(label "AC_N"(at 44.450 215.900 0)(effects(font(size 1.16 1.16))(justify left bottom))(uuid "886a8791-543d-5ca7-9cba-91cb3243f25f"))
+(symbol(lib_id "Device:R")(at 76.200 190.500 90)(unit 1)(exclude_from_sim no)(in_bom yes)(on_board yes)(dnp no)(uuid "fbe13321-7b18-5ea4-88d2-59e001938707")(property "Reference" "R8" (at 76.200 182.118 90)(effects(font(size 1.14 1.14))))(property "Value" "20k 0.1%" (at 76.200 184.353 90)(effects(font(size 1.14 1.14))))(property "Footprint" "Resistor_SMD:R_0603_1608Metric" (at 76.200 190.500 90)(effects(font(size 1.14 1.14))(hide yes)))(pin "1" (uuid "02f5e44a-621a-5e33-be69-48eac901da87"))(pin "2" (uuid "c4397f2d-17df-56f8-bb98-4b936b075c4f"))(instances(project "Vocoooder-A1-SMD"(path "/2dd56e10-3db8-5d1d-bf6a-936dc3da739a" (reference "R8")(unit 1)))))
+(wire(pts(xy 72.390 190.500)(xy 69.850 190.500))(stroke(width 0)(type default))(uuid "fc536e66-f33f-5123-b210-ec72539d174c"))
+(label "AC_P"(at 69.850 190.500 180)(effects(font(size 1.16 1.16))(justify right bottom))(uuid "90e73e95-d189-5199-a0ea-d3a86498158f"))
+(wire(pts(xy 80.010 190.500)(xy 82.550 190.500))(stroke(width 0)(type default))(uuid "38ae4792-d39f-52ab-984a-6c9653afc2da"))
+(label "PLUS"(at 82.550 190.500 0)(effects(font(size 1.16 1.16))(justify left bottom))(uuid "93c7bff3-a1e1-5db9-b023-0052b7bc95e5"))
+(symbol(lib_id "Device:R")(at 76.200 215.900 90)(unit 1)(exclude_from_sim no)(in_bom yes)(on_board yes)(dnp no)(uuid "34febd61-4442-5b1c-8a50-8baf896cc2d4")(property "Reference" "R9" (at 76.200 207.518 90)(effects(font(size 1.14 1.14))))(property "Value" "20k 0.1%" (at 76.200 209.753 90)(effects(font(size 1.14 1.14))))(property "Footprint" "Resistor_SMD:R_0603_1608Metric" (at 76.200 215.900 90)(effects(font(size 1.14 1.14))(hide yes)))(pin "1" (uuid "1f9c02d1-6955-5288-ae63-d7d13ce14fcb"))(pin "2" (uuid "4e7d6acd-07d8-52b3-8960-8a84514689c8"))(instances(project "Vocoooder-A1-SMD"(path "/2dd56e10-3db8-5d1d-bf6a-936dc3da739a" (reference "R9")(unit 1)))))
+(wire(pts(xy 72.390 215.900)(xy 69.850 215.900))(stroke(width 0)(type default))(uuid "51f25b30-c622-51d3-865d-af5d8ee666ae"))
+(label "AC_N"(at 69.850 215.900 180)(effects(font(size 1.16 1.16))(justify right bottom))(uuid "4328bac0-ca35-50ac-a4c2-5ebfcf46d077"))
+(wire(pts(xy 80.010 215.900)(xy 82.550 215.900))(stroke(width 0)(type default))(uuid "c8c39333-2a2f-5108-b182-da1eef2bfacc"))
+(label "MINUS"(at 82.550 215.900 0)(effects(font(size 1.16 1.16))(justify left bottom))(uuid "3700ebe5-29d6-5bd7-bdcb-7c61805b6c18"))
+(symbol(lib_id "Device:R")(at 106.680 190.500 0)(unit 1)(exclude_from_sim no)(in_bom yes)(on_board yes)(dnp no)(uuid "e6c5a839-7e22-56a8-a8b5-6962bb4b21c0")(property "Reference" "R10" (at 113.284 188.595 0)(effects(font(size 1.14 1.14))(justify left)))(property "Value" "10k 0.1%" (at 113.284 190.830 0)(effects(font(size 1.14 1.14))(justify left)))(property "Footprint" "Resistor_SMD:R_0603_1608Metric" (at 106.680 190.500 0)(effects(font(size 1.14 1.14))(justify left)(hide yes)))(pin "1" (uuid "44815d13-2060-52ed-b17f-210fc407e33f"))(pin "2" (uuid "1b021717-c8c0-509f-a485-75da03f5b0f7"))(instances(project "Vocoooder-A1-SMD"(path "/2dd56e10-3db8-5d1d-bf6a-936dc3da739a" (reference "R10")(unit 1)))))
+(wire(pts(xy 106.680 186.690)(xy 106.680 182.880))(stroke(width 0)(type default))(uuid "6a814a52-3ae8-511d-9ecf-0148e1d511b3"))
+(label "PLUS"(at 106.680 182.880 0)(effects(font(size 1.16 1.16))(justify left bottom))(uuid "73287815-1857-5cb1-ad9d-f524555d9ab1"))
+(wire(pts(xy 106.680 194.310)(xy 106.680 198.120))(stroke(width 0)(type default))(uuid "b0e69558-2c47-5249-806e-07994e3573db"))
+(label "VM"(at 106.680 198.120 0)(effects(font(size 1.16 1.16))(justify left bottom))(uuid "1fe46e00-7cbd-5d1a-8c2d-f5441ee6ff5f"))
+(symbol(lib_id "Device:R")(at 106.680 215.900 0)(unit 1)(exclude_from_sim no)(in_bom yes)(on_board yes)(dnp no)(uuid "8125755b-6689-5d85-8b37-614dc63b4882")(property "Reference" "R11" (at 113.284 213.995 0)(effects(font(size 1.14 1.14))(justify left)))(property "Value" "10k 0.1%" (at 113.284 216.230 0)(effects(font(size 1.14 1.14))(justify left)))(property "Footprint" "Resistor_SMD:R_0603_1608Metric" (at 106.680 215.900 0)(effects(font(size 1.14 1.14))(justify left)(hide yes)))(pin "1" (uuid "6058463b-015b-5070-89aa-83d404646c02"))(pin "2" (uuid "8f7b2621-205a-5527-aed6-a6ff366e6002"))(instances(project "Vocoooder-A1-SMD"(path "/2dd56e10-3db8-5d1d-bf6a-936dc3da739a" (reference "R11")(unit 1)))))
+(wire(pts(xy 106.680 212.090)(xy 106.680 208.280))(stroke(width 0)(type default))(uuid "9166a30e-4634-5da9-bf8a-7396e5b66bf2"))
+(label "MINUS"(at 106.680 208.280 0)(effects(font(size 1.16 1.16))(justify left bottom))(uuid "b6ceb777-8f84-5d88-94bc-f5dd276e4179"))
+(wire(pts(xy 106.680 219.710)(xy 106.680 223.520))(stroke(width 0)(type default))(uuid "4a930dab-6f15-5239-8ce2-7f6d167f0b2f"))
+(label "DIFF"(at 106.680 223.520 0)(effects(font(size 1.16 1.16))(justify left bottom))(uuid "7b1006e5-6dde-5a6c-a599-62117f897a3a"))
+(symbol(lib_id "Amplifier_Operational:LM2904")(at 149.860 203.200 0)(unit 1)(exclude_from_sim no)(in_bom yes)(on_board yes)(dnp no)(uuid "0aa4e745-e4f6-5d11-8951-993a0520052d")(property "Reference" "U2" (at 149.860 194.310 0)(effects(font(size 1.14 1.14))))(property "Value" "MCP6022T-I/SN" (at 149.860 196.545 0)(effects(font(size 1.14 1.14))))(property "Footprint" "Package_SO:SOIC-8_3.9x4.9mm_P1.27mm" (at 149.860 203.200 0)(effects(font(size 1.14 1.14))(hide yes)))(pin "1" (uuid "65f14891-3f8c-509d-ae4f-61385701eb9e"))(pin "2" (uuid "dc84af7c-ef5a-5a18-bb77-72e82b31ee9d"))(pin "3" (uuid "64dd75b2-4e59-5bd0-b4c9-59d4e4ec8e6c"))(instances(project "Vocoooder-A1-SMD"(path "/2dd56e10-3db8-5d1d-bf6a-936dc3da739a" (reference "U2")(unit 1)))))
+(wire(pts(xy 142.240 200.660)(xy 134.620 200.660))(stroke(width 0)(type default))(uuid "3840cc26-f0fe-5f71-bc5a-70b1148b628a"))
+(label "PLUS"(at 134.620 200.660 180)(effects(font(size 1.16 1.16))(justify right bottom))(uuid "3ba1ffdd-282d-5f4b-8546-a69cc4e7415d"))
+(wire(pts(xy 157.480 203.200)(xy 162.560 203.200))(stroke(width 0)(type default))(uuid "052678d5-20b6-5df3-95be-76079c3c6879"))
+(wire(pts(xy 162.560 203.200)(xy 167.640 203.200))(stroke(width 0)(type default))(uuid "03757773-4151-541a-968a-84a1e1d6f83e"))
+(label "DIFF"(at 167.640 203.200 0)(effects(font(size 1.16 1.16))(justify left bottom))(uuid "df6b1e22-c81f-583f-b7c0-c0b155a311cc"))
+(wire(pts(xy 142.240 205.740)(xy 134.620 205.740))(stroke(width 0)(type default))(uuid "25d81608-cec5-558a-bced-bd17c87d34f9"))
+(label "MINUS"(at 134.620 205.740 180)(effects(font(size 1.16 1.16))(justify right bottom))(uuid "e1cedede-532f-5bdf-bc23-67c7dd63b539"))
+(symbol(lib_id "Connector_Generic:Conn_01x03")(at 185.420 203.200 0)(unit 1)(exclude_from_sim no)(in_bom no)(on_board yes)(dnp no)(uuid "511e4f88-a4c8-561f-816d-aae72b38f7fc")(property "Reference" "J4" (at 192.024 201.295 0)(effects(font(size 1.14 1.14))(justify left)))(property "Value" "RV2 A10K" (at 192.024 203.530 0)(effects(font(size 1.14 1.14))(justify left)))(property "Footprint" "Connector_PinHeader_2.54mm:PinHeader_1x03_P2.54mm_Vertical" (at 185.420 203.200 0)(effects(font(size 1.14 1.14))(justify left)(hide yes)))(pin "1" (uuid "7bcdb8a9-d950-5930-a575-feb4fcbeb3ca"))(pin "2" (uuid "33f4183f-64fa-51f6-ad26-781221160406"))(pin "3" (uuid "0016403b-55ff-5ea2-9580-abdd7c190ccb"))(instances(project "Vocoooder-A1-SMD"(path "/2dd56e10-3db8-5d1d-bf6a-936dc3da739a" (reference "J4")(unit 1)))))
+(wire(pts(xy 180.340 200.660)(xy 172.720 200.660))(stroke(width 0)(type default))(uuid "ba499cd5-ca65-5af8-a1fe-f18e224f9d0c"))
+(label "VM"(at 172.720 200.660 180)(effects(font(size 1.16 1.16))(justify right bottom))(uuid "cb48f3e6-40da-54af-a01f-be2b76ed478e"))
+(wire(pts(xy 180.340 203.200)(xy 172.720 203.200))(stroke(width 0)(type default))(uuid "452aeb91-7f84-5985-bd54-4146f4c5e3cc"))
+(label "LEVEL"(at 172.720 203.200 180)(effects(font(size 1.16 1.16))(justify right bottom))(uuid "367dfd29-c531-5941-872c-bc11c18e11f1"))
+(wire(pts(xy 180.340 205.740)(xy 172.720 205.740))(stroke(width 0)(type default))(uuid "b69af3ea-7bd1-5ff7-b29b-c7c7a132b006"))
+(label "DIFF"(at 172.720 205.740 180)(effects(font(size 1.16 1.16))(justify right bottom))(uuid "7a365194-c130-5fbd-bcb7-46941f98d303"))
+(symbol(lib_id "Device:R")(at 210.820 203.200 0)(unit 1)(exclude_from_sim no)(in_bom yes)(on_board yes)(dnp no)(uuid "1c010bec-9f9e-5f60-89a8-547af8d8c357")(property "Reference" "R12" (at 217.424 201.295 0)(effects(font(size 1.14 1.14))(justify left)))(property "Value" "1M" (at 217.424 203.530 0)(effects(font(size 1.14 1.14))(justify left)))(property "Footprint" "Resistor_SMD:R_0603_1608Metric" (at 210.820 203.200 0)(effects(font(size 1.14 1.14))(justify left)(hide yes)))(pin "1" (uuid "d7a2747f-5f89-5fb9-86e0-a84b4e71014f"))(pin "2" (uuid "73dcb308-266d-5006-8a79-f904412dee80"))(instances(project "Vocoooder-A1-SMD"(path "/2dd56e10-3db8-5d1d-bf6a-936dc3da739a" (reference "R12")(unit 1)))))
+(wire(pts(xy 210.820 199.390)(xy 210.820 195.580))(stroke(width 0)(type default))(uuid "92412617-5a3b-5aae-99c5-d077e60f50ae"))
+(label "LEVEL"(at 210.820 195.580 0)(effects(font(size 1.16 1.16))(justify left bottom))(uuid "c97fda47-0c7b-5ce0-a846-62f986c66c21"))
+(wire(pts(xy 210.820 207.010)(xy 210.820 210.820))(stroke(width 0)(type default))(uuid "b13bce54-057a-5e32-9ea4-0194eb28abb9"))
+(label "VM"(at 210.820 210.820 0)(effects(font(size 1.16 1.16))(justify left bottom))(uuid "0359284d-ed59-53f4-a831-f54266f8b6a8"))
+(symbol(lib_id "Amplifier_Operational:LM2904")(at 238.760 203.200 0)(unit 2)(exclude_from_sim no)(in_bom yes)(on_board yes)(dnp no)(uuid "0c8eb03a-241f-5b60-bb7a-3dcca184a800")(property "Reference" "U2" (at 238.760 194.310 0)(effects(font(size 1.14 1.14))))(property "Value" "MCP6022T-I/SN" (at 238.760 196.545 0)(effects(font(size 1.14 1.14))))(property "Footprint" "Package_SO:SOIC-8_3.9x4.9mm_P1.27mm" (at 238.760 203.200 0)(effects(font(size 1.14 1.14))(hide yes)))(pin "5" (uuid "9b5539de-14a0-56e9-9bcf-43ffcb774796"))(pin "6" (uuid "a64048cc-635d-59d9-85b3-6be1fe24f73a"))(pin "7" (uuid "8c27e08d-08aa-5a73-9e53-8ca30b4ed527"))(instances(project "Vocoooder-A1-SMD"(path "/2dd56e10-3db8-5d1d-bf6a-936dc3da739a" (reference "U2")(unit 2)))))
+(wire(pts(xy 231.140 200.660)(xy 223.520 200.660))(stroke(width 0)(type default))(uuid "0e557d3f-ffa1-5196-8c64-2ec1ad4d9360"))
+(label "LEVEL"(at 223.520 200.660 180)(effects(font(size 1.16 1.16))(justify right bottom))(uuid "2ac38bc5-434b-5084-a37d-c401d16494b9"))
+(wire(pts(xy 246.380 203.200)(xy 251.460 203.200))(stroke(width 0)(type default))(uuid "459c686a-0612-5992-9424-5332175a5195"))
+(wire(pts(xy 251.460 203.200)(xy 256.540 203.200))(stroke(width 0)(type default))(uuid "71393886-b47f-564b-8bcb-09dc16a539da"))
+(label "BUF"(at 256.540 203.200 0)(effects(font(size 1.16 1.16))(justify left bottom))(uuid "4923461c-809f-51fe-bf14-5ef12e860823"))
+(wire(pts(xy 231.140 205.740)(xy 228.600 205.740))(stroke(width 0)(type default))(uuid "11bc41f5-ae01-56a4-b63f-efc0a6f718b6"))
+(wire(pts(xy 228.600 205.740)(xy 228.600 213.360))(stroke(width 0)(type default))(uuid "52d75587-4084-5fd6-8f56-1bc183dc00d5"))
+(wire(pts(xy 228.600 213.360)(xy 251.460 213.360))(stroke(width 0)(type default))(uuid "68ae4a89-3f79-5c03-8eea-927aa0c0c98a"))
+(wire(pts(xy 251.460 213.360)(xy 251.460 203.200))(stroke(width 0)(type default))(uuid "001e775c-3b29-5828-8ac9-d0c8f15f09a7"))
+(junction(at 251.460 203.200)(diameter 0)(color 0 0 0 0)(uuid "9c903856-757f-52a7-9e25-4460e784a7a0"))
+(symbol(lib_id "Device:R")(at 276.860 203.200 90)(unit 1)(exclude_from_sim no)(in_bom yes)(on_board yes)(dnp no)(uuid "1449388d-f805-550e-a944-691dab611a31")(property "Reference" "R13" (at 276.860 194.818 90)(effects(font(size 1.14 1.14))))(property "Value" "100" (at 276.860 197.053 90)(effects(font(size 1.14 1.14))))(property "Footprint" "Resistor_SMD:R_0805_2012Metric" (at 276.860 203.200 90)(effects(font(size 1.14 1.14))(hide yes)))(pin "1" (uuid "f022a51c-5395-52d1-a9fe-8bfa2bc494ba"))(pin "2" (uuid "eab49e8e-a891-580e-9f1d-0d71aca0a6d0"))(instances(project "Vocoooder-A1-SMD"(path "/2dd56e10-3db8-5d1d-bf6a-936dc3da739a" (reference "R13")(unit 1)))))
+(wire(pts(xy 273.050 203.200)(xy 270.510 203.200))(stroke(width 0)(type default))(uuid "290a03f6-b73c-5b33-9ca5-cba5b1d2dc3f"))
+(label "BUF"(at 270.510 203.200 180)(effects(font(size 1.16 1.16))(justify right bottom))(uuid "1d6c490b-fc60-5c5e-abe2-d88a5e797d30"))
+(wire(pts(xy 280.670 203.200)(xy 283.210 203.200))(stroke(width 0)(type default))(uuid "4c92d4e8-309f-59ec-8f5c-4cf01f7595f0"))
+(label "ISO"(at 283.210 203.200 0)(effects(font(size 1.16 1.16))(justify left bottom))(uuid "7b4b53a6-d944-5d1d-b9be-00ebff794e10"))
+(symbol(lib_id "Device:C")(at 307.340 203.200 90)(unit 1)(exclude_from_sim no)(in_bom yes)(on_board yes)(dnp no)(uuid "d833c946-6a8c-5429-81ec-49308d51d300")(property "Reference" "C11" (at 307.340 194.818 90)(effects(font(size 1.14 1.14))))(property "Value" "10u" (at 307.340 197.053 90)(effects(font(size 1.14 1.14))))(property "Footprint" "Capacitor_SMD:C_0805_2012Metric" (at 307.340 203.200 90)(effects(font(size 1.14 1.14))(hide yes)))(pin "1" (uuid "ce72273e-2c50-56ce-bc96-f8fa73676239"))(pin "2" (uuid "7413ac67-1d49-568c-9dc2-405b1e21ddb5"))(instances(project "Vocoooder-A1-SMD"(path "/2dd56e10-3db8-5d1d-bf6a-936dc3da739a" (reference "C11")(unit 1)))))
+(wire(pts(xy 303.530 203.200)(xy 300.990 203.200))(stroke(width 0)(type default))(uuid "79177fc9-f711-53c7-8cb2-b8defc7a46fb"))
+(label "ISO"(at 300.990 203.200 180)(effects(font(size 1.16 1.16))(justify right bottom))(uuid "95f1e77c-f563-5c50-a391-7e2a193d508e"))
+(wire(pts(xy 311.150 203.200)(xy 313.690 203.200))(stroke(width 0)(type default))(uuid "00553fa4-fe09-5516-a55e-f99e9bc9d7e0"))
+(label "OUT"(at 313.690 203.200 0)(effects(font(size 1.16 1.16))(justify left bottom))(uuid "42ab2aa8-3bf8-5f85-8852-85061841f199"))
+(symbol(lib_id "Device:R")(at 335.280 203.200 0)(unit 1)(exclude_from_sim no)(in_bom yes)(on_board yes)(dnp no)(uuid "33107a5b-c0ac-5df5-8782-5cce23447830")(property "Reference" "R14" (at 341.884 201.295 0)(effects(font(size 1.14 1.14))(justify left)))(property "Value" "100k" (at 341.884 203.530 0)(effects(font(size 1.14 1.14))(justify left)))(property "Footprint" "Resistor_SMD:R_0603_1608Metric" (at 335.280 203.200 0)(effects(font(size 1.14 1.14))(justify left)(hide yes)))(pin "1" (uuid "b55e6c95-b5f5-5311-985e-58204ac39bf6"))(pin "2" (uuid "00c5f1e3-f3f8-5c1f-9f90-358c452c0eaa"))(instances(project "Vocoooder-A1-SMD"(path "/2dd56e10-3db8-5d1d-bf6a-936dc3da739a" (reference "R14")(unit 1)))))
+(wire(pts(xy 335.280 199.390)(xy 335.280 195.580))(stroke(width 0)(type default))(uuid "0912d9b2-4fc7-56a4-b2d0-106c7e3684ca"))
+(label "OUT"(at 335.280 195.580 0)(effects(font(size 1.16 1.16))(justify left bottom))(uuid "9a50b1ad-43a7-5d25-bcd3-fcb27b15eb12"))
+(wire(pts(xy 335.280 207.010)(xy 335.280 210.820))(stroke(width 0)(type default))(uuid "d271c1eb-251b-5b78-8a21-3d1b9d68bb2f"))
+(label "GND"(at 335.280 210.820 0)(effects(font(size 1.16 1.16))(justify left bottom))(uuid "02c8b612-ecd6-5158-9ba3-9b736de74ef7"))
+(symbol(lib_id "Connector_Generic:Conn_01x02")(at 375.920 203.200 0)(unit 1)(exclude_from_sim no)(in_bom no)(on_board yes)(dnp no)(uuid "39094f5a-5397-52a2-8b8b-3a0b3e2535b0")(property "Reference" "J3" (at 382.524 201.295 0)(effects(font(size 1.14 1.14))(justify left)))(property "Value" "OUT" (at 382.524 203.530 0)(effects(font(size 1.14 1.14))(justify left)))(property "Footprint" "Connector_PinHeader_2.54mm:PinHeader_1x02_P2.54mm_Vertical" (at 375.920 203.200 0)(effects(font(size 1.14 1.14))(justify left)(hide yes)))(pin "1" (uuid "889d4416-2000-5d14-adfe-9a6d2db48b49"))(pin "2" (uuid "fae280f1-2b3c-5de0-a900-ca3b68e90b1d"))(instances(project "Vocoooder-A1-SMD"(path "/2dd56e10-3db8-5d1d-bf6a-936dc3da739a" (reference "J3")(unit 1)))))
+(wire(pts(xy 370.840 203.200)(xy 363.220 203.200))(stroke(width 0)(type default))(uuid "7b07224e-b8bc-510c-a5ac-5438f87ac097"))
+(label "OUT"(at 363.220 203.200 180)(effects(font(size 1.16 1.16))(justify right bottom))(uuid "23bf90c5-5ae3-5f04-a951-7f29b8f103d3"))
+(wire(pts(xy 370.840 205.740)(xy 363.220 205.740))(stroke(width 0)(type default))(uuid "625cbef1-bf1b-5865-8a69-742272220808"))
+(label "GND"(at 363.220 205.740 180)(effects(font(size 1.16 1.16))(justify right bottom))(uuid "a22c8a9a-5200-575f-8622-7e07f78a613f"))
+(text "J4     1 = CCW / VM        2 = WIPER        3 = CW / DIFF                 R8 through R11 matched to 0.1%.         DIFF = VM + 0.5 x (DAC_P - DAC_N) in band." (exclude_from_sim no)(at 17.780 236.220 0)(effects(font(size 1.27 1.27))(justify left bottom))(uuid "5934836b-b4d1-5d88-8006-1cf467ad2243"))
+(text "04    NANO   /   BREAKOUT" (exclude_from_sim no)(at 17.780 248.920 0)(effects(font(size 1.85 1.85)(bold yes))(justify left bottom))(uuid "06247d3c-d7b7-5d90-a437-4d828199bd50"))
+(symbol(lib_id "Connector_Generic:Conn_01x05")(at 40.640 264.160 0)(unit 1)(exclude_from_sim no)(in_bom no)(on_board yes)(dnp no)(uuid "23106ea0-e87e-5a50-bbb7-3cbea4bfb453")(property "Reference" "J1" (at 47.244 262.255 0)(effects(font(size 1.14 1.14))(justify left)))(property "Value" "NANO A" (at 47.244 264.490 0)(effects(font(size 1.14 1.14))(justify left)))(property "Footprint" "Connector_PinHeader_2.54mm:PinHeader_1x05_P2.54mm_Vertical" (at 40.640 264.160 0)(effects(font(size 1.14 1.14))(justify left)(hide yes)))(pin "1" (uuid "0650ce44-e957-5762-bc01-0833686bd1c5"))(pin "2" (uuid "39953158-167b-501f-bf95-cdc03fd6d19a"))(pin "3" (uuid "2ddb0f94-4927-5bf8-aee9-869722f40027"))(pin "4" (uuid "7c48e485-23d5-53f2-ac42-31c199f0e57a"))(pin "5" (uuid "df383f71-8f0b-5278-b083-68173968d88d"))(instances(project "Vocoooder-A1-SMD"(path "/2dd56e10-3db8-5d1d-bf6a-936dc3da739a" (reference "J1")(unit 1)))))
+(wire(pts(xy 35.560 259.080)(xy 27.940 259.080))(stroke(width 0)(type default))(uuid "886fa9a0-6fd5-5626-b28d-7cef58eeba9d"))
+(label "GND"(at 27.940 259.080 180)(effects(font(size 1.16 1.16))(justify right bottom))(uuid "9e5670c5-7ab9-587e-a7f8-daf30fe39bfa"))
+(wire(pts(xy 35.560 261.620)(xy 27.940 261.620))(stroke(width 0)(type default))(uuid "8aa8e308-e8ed-5468-9cb2-664a29ae5282"))
+(label "DAC_P"(at 27.940 261.620 180)(effects(font(size 1.16 1.16))(justify right bottom))(uuid "68255893-2c02-50ae-8055-03ec0d1cf275"))
+(wire(pts(xy 35.560 264.160)(xy 27.940 264.160))(stroke(width 0)(type default))(uuid "0094f76f-c1df-5259-bc99-950b73100aa9"))
+(label "DAC_N"(at 27.940 264.160 180)(effects(font(size 1.16 1.16))(justify right bottom))(uuid "721f2029-96d7-5c0d-adb8-4675e0fa9e6b"))
+(wire(pts(xy 35.560 266.700)(xy 27.940 266.700))(stroke(width 0)(type default))(uuid "aee251c8-a5e4-59f0-b462-53b06eba219a"))
+(label "ADC"(at 27.940 266.700 180)(effects(font(size 1.16 1.16))(justify right bottom))(uuid "d5a74e68-7cc5-5bd9-9e2d-5e156b6b7cd9"))
+(wire(pts(xy 35.560 269.240)(xy 27.940 269.240))(stroke(width 0)(type default))(uuid "d2bb22ac-6e54-5200-9cce-2e50b30fe7fc"))
+(label "VBUS"(at 27.940 269.240 180)(effects(font(size 1.16 1.16))(justify right bottom))(uuid "a49235b2-7d30-5ffb-8b7b-b846cad73d43"))
+(text "J1.1 - 4 to Nano J1.1 - 4 in order. J1.5 to Nano J1.16 (USB 5V)." (exclude_from_sim no)(at 66.040 261.620 0)(effects(font(size 1.27 1.27))(justify left bottom))(uuid "a39b19f2-2a52-55c2-bd87-d9b60e438be6"))
+(text "Leave Nano J1.5 (MIC_BIAS) open. Keep the DAC pair together." (exclude_from_sim no)(at 66.040 269.240 0)(effects(font(size 1.27 1.27))(justify left bottom))(uuid "7371998d-2a69-5d9d-a22b-63a21f8cf986"))
+(text "Output to line / amplifier input only. No speaker or headphones." (exclude_from_sim no)(at 66.040 276.860 0)(effects(font(size 1.27 1.27))(justify left bottom))(uuid "fd3f1734-7735-5843-bbf2-31740eeb8e97"))
+(symbol(lib_id "Mechanical:MountingHole")(at 175.260 269.240 0)(unit 1)(exclude_from_sim no)(in_bom no)(on_board yes)(dnp no)(uuid "7dc1d021-d42c-570e-b4d8-3f37319d5588")(property "Reference" "H1" (at 175.260 264.160 0)(effects(font(size 1.14 1.14))))(property "Value" "M3" (at 175.260 266.395 0)(effects(font(size 1.14 1.14))))(property "Footprint" "MountingHole:MountingHole_3.2mm_M3" (at 175.260 269.240 0)(effects(font(size 1.14 1.14))(hide yes)))(instances(project "Vocoooder-A1-SMD"(path "/2dd56e10-3db8-5d1d-bf6a-936dc3da739a" (reference "H1")(unit 1)))))
+(symbol(lib_id "Mechanical:MountingHole")(at 190.500 269.240 0)(unit 1)(exclude_from_sim no)(in_bom no)(on_board yes)(dnp no)(uuid "7f79a573-35a1-5de9-99a7-458f1bb383d1")(property "Reference" "H2" (at 190.500 264.160 0)(effects(font(size 1.14 1.14))))(property "Value" "M3" (at 190.500 266.395 0)(effects(font(size 1.14 1.14))))(property "Footprint" "MountingHole:MountingHole_3.2mm_M3" (at 190.500 269.240 0)(effects(font(size 1.14 1.14))(hide yes)))(instances(project "Vocoooder-A1-SMD"(path "/2dd56e10-3db8-5d1d-bf6a-936dc3da739a" (reference "H2")(unit 1)))))
+(symbol(lib_id "Mechanical:MountingHole")(at 205.740 269.240 0)(unit 1)(exclude_from_sim no)(in_bom no)(on_board yes)(dnp no)(uuid "1d7bad93-d966-5224-956d-961eb3470466")(property "Reference" "H3" (at 205.740 264.160 0)(effects(font(size 1.14 1.14))))(property "Value" "M3" (at 205.740 266.395 0)(effects(font(size 1.14 1.14))))(property "Footprint" "MountingHole:MountingHole_3.2mm_M3" (at 205.740 269.240 0)(effects(font(size 1.14 1.14))(hide yes)))(instances(project "Vocoooder-A1-SMD"(path "/2dd56e10-3db8-5d1d-bf6a-936dc3da739a" (reference "H3")(unit 1)))))
+(symbol(lib_id "Mechanical:MountingHole")(at 220.980 269.240 0)(unit 1)(exclude_from_sim no)(in_bom no)(on_board yes)(dnp no)(uuid "b9ec4e12-1a1d-5b67-ade2-9a74eb407c68")(property "Reference" "H4" (at 220.980 264.160 0)(effects(font(size 1.14 1.14))))(property "Value" "M3" (at 220.980 266.395 0)(effects(font(size 1.14 1.14))))(property "Footprint" "MountingHole:MountingHole_3.2mm_M3" (at 220.980 269.240 0)(effects(font(size 1.14 1.14))(hide yes)))(instances(project "Vocoooder-A1-SMD"(path "/2dd56e10-3db8-5d1d-bf6a-936dc3da739a" (reference "H4")(unit 1)))))
+(text "J1-J5   Wire pads only. Front assembly." (exclude_from_sim no)(at 238.760 254.000 0)(effects(font(size 1.27 1.27))(justify left bottom))(uuid "f0ed781d-228b-55df-9977-8b429e72a5e3"))
+(text "RV1   TC33X-2      1 GND   /   2 W   /   3 ATT" (exclude_from_sim no)(at 238.760 261.620 0)(effects(font(size 1.27 1.27))(justify left bottom))(uuid "abba5fb8-4118-58d9-8851-888d2d54fae0")) (sheet_instances(path "/"(page "1"))))

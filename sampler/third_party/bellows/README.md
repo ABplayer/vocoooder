@@ -10,4 +10,6 @@
 | `dsp/envelopes.h` | 音量包络 | 无 |
 | `engines/sampler.h` | 采样播放、插值及循环 | 添加来源说明、`Sampler::SetFrequency` 和每层的 `frames_per_hz`。在启动时预计算调速系数，跟音时修改播放步长并保留当前播放位置。 |
 
+A1 在 `engines/sampler.h` 增加 `VOCO_PCM16` 分支，按需将插值点转为浮点。默认保持浮点样本。
+
 其他播放器逻辑位于 [player.h](../../player.h)。更新上游版本时，请复核本地调速改动以及 MPM 使用的归一化相关性数组。

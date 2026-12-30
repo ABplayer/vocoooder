@@ -2,6 +2,17 @@
 
 当前项目版本由 [VERSION](VERSION) 定义。Windows 采样器、Nano 与 Seed3 应用和实验工作台共用版本号。硬件验证进度单独记录在[开发路线](STATUS.md)。
 
+## beta2.9.0 · Studio 与 A1-SMD
+
+- Windows 和网页更新界面。Windows 支持从首页直接导入 WAV/VCS，实时监测时停用首页动效。
+- 新增 [macOS 预览版](macos/README.md)，复用清晰档、WAV 自动切片及三轨录音。尚待实机验证。
+- 新增 [最小 C++ 示例](examples/README.md)、[贴片板](hardware/analog-a1-smd/README.md)、[上壳构想](hardware/enclosure.md)。公开包使用脚本生成的 16 片测试音色，未包含个人音频或固件镜像。
+
+## 硬件试验 A1 · 沿用 beta2.8.1 声音基准
+
+- [Nano 清晰档](hardware/sifli/A1.md) 增加独立音色分区、KEY2 回首字、清除峰值和双实现对照测试。
+- [模拟板 A1](hardware/analog-a1/README.md) 增加 KiCad 双层板和前后级小信号检查。待上板及手焊验证。
+
 ## beta2.8.1 · 冻结清晰档，更新 Windows 波形选区与试听
 
 - 确定 Windows「清晰」档为硬件移植的[声音基准](sampler/CLARITY.md)。新增 17 次合成拨弦的 120 帧与 160 帧分块对照。当前 Nano 和 Seed3 台架仍使用四音区，板端「清晰」档尚待移植。
@@ -22,7 +33,7 @@
 
 ## beta2.7.0 · 桌面试弹基线与硬件启动
 
-原试弹版 2.7.0 定名为 `beta2.7.0`。保留已试弹的发声、跟音和门控逻辑，后续用它对照 [Seed3 台架测试](hardware/README.md)。已有的 VCS 工程可以继续打开。
+原试弹版 2.7.0 定名为 `beta2.7.0`。保留已试弹的发声、跟音和门控逻辑，后续用它对照 [Seed3 台架测试](hardware/seed3.md)。已有的 VCS 工程可以继续打开。
 
 - Windows 主线支持本地 WAV 导入，按停顿切成 1–16 片。可拖动边缘、拆分、合并、删除、撤销、调整延音位置和修正分析基频。可试听原声及 98、196 Hz 效果。
 - 增加可重新打开的 VCS 工程与后台四音区制作。连接声卡前应用，按实际片数循环，保留内置音色与三轨录音。详见[采样指南](sampler/WAV.md)。

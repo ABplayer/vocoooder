@@ -4,6 +4,12 @@
 
 本页生成的 VCB1 文件供 Windows 实验工作台使用。Windows 主线可以[直接导入 WAV 并保存 VCS 工程](../sampler/WAV.md)。Seed3 当前使用构建时预制的四音区音色。两种文件均不能直接刷入开发板。
 
+## 离线打开
+
+在仓库中打开 `web/editor.html` 即可使用，保留相邻的 `sampler/art` 以加载本地图片和字体。在首页拖入 WAV 直接编辑。点左上角标志返回首页，再按「继续编辑」可回到当前切片。关闭或刷新网页前请导出音色。
+
+要生成便携单文件，在仓库根目录运行 `python web/standalone.py Vocoooder-Web.html`。如需内置合成测试示例，先运行 `python desktop/fixtures.py`，再给打包命令加上 `--demo`。仅打包该脚本生成的测试音频。
+
 ## 先在电脑上试弹
 
 1. 用 Chrome 或 Edge 打开 web/editor.html 并选择自己的 WAV。编辑器本地运行，无需联网。
@@ -14,7 +20,7 @@
 
 ## 设备更新计划
 
-[无屏 Daisy 踏板方案](../STATUS.md) 计划通过 USB CDC 传输，先在 RAM 试弹，再确认写入并回读校验。当前网页只支持下载及保存到已挂载目录。
+[Nano A1](../hardware/sifli/A1.md) 当前使用预制音色，尚未提供网页直写协议。网页只能下载文件或保存到已挂载目录。
 
 ## VCB1 数据约定
 
