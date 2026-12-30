@@ -134,7 +134,7 @@ void show(bool value){
         if(live)message=mode==2?L"声卡已恢复，纯效果监听已开启，下一次拨弦从首字开始。":
                                L"声卡已恢复。点「纯效果」开始监听。";
     }
-    visible=value;SetFocus(win);
+    scene::home=false;visible=value;SetFocus(win);
     buttons.clear();hover=-1;refresh();
 }
 // Cache maxima for the overview and long recordings. Unaligned edges are
@@ -177,7 +177,10 @@ void choose(bool writing){
         if(_wcsicmp(fs::path(path).extension().c_str(),L".vcs")) throw Error{L"请保存为 .vcs 工程，以免覆盖原 WAV。"};
         slices::save(doc,path);
         info=L"已保存音频、切片和延音位置。下次点「打开 WAV」也可以打开这个 .vcs 工程。";
-    }else if(GetOpenFileNameW(&dlg)) open(path);
+    }else if(GetOpenFileNameW(&dlg)){
+        if(!visible)show(true);
+        open(path);
+    }
 }
 void drop(const fs::path& path){
     if(recording()||sim||playing||busy()||drag){
@@ -299,6 +302,7 @@ void key(int k){
     if(busy()||drag)return;
     if(k==VK_ESCAPE){action(listening?126:range()?132:100);return;}
     if(GetKeyState(VK_CONTROL)&0x8000){
+        if(k=='O')action(101);
         if(k=='Z')action(111);
         if(k=='Y')action(135);
         if(k=='S'&&!range()&&count())action(112);
@@ -435,13 +439,13 @@ void waveform(){
     }
     int left=pos(max(lo,a)),right=pos(min(hi,b));
     if(right>left)stripe(left,top,right-left,bottom-top,tint(ink,active,.16f));
-    for(int j=-1;j<=1;j++)stripe(leftX,mid+j*39,width,1,j?RGB(36,44,58):RGB(58,70,89));
+    for(int j=-1;j<=1;j++)stripe(leftX,mid+j*39,width,1,j?RGB(53,46,41):RGB(85,75,66));
     for(int x=0;x<width;x+=2){
         int f=frameAt(leftX+x),g=frameAt(leftX+x+2);
         float p=amplitude(f,g)/loudest;
         int h=max(1,int(64*sqrt(p)));
         bool in=f>=a&&f<b;
-        auto col=in?active:RGB(135,151,185);
+        auto col=in?active:RGB(199,181,158);
         stripe(leftX+x,mid-h,1,2*h,tint(ink,col,.89f));
         if(h>1)stripe(leftX+x+1,mid-h/2,1,h,tint(ink,col,.68f));
     }
@@ -482,37 +486,32 @@ void waveform(){
     if(listening)stripe(overviewX(play),mini,2,30,fg);
 }
 void empty(){
-    panelAt(24,82,1032,372);
-    text(48,112,984,28,L"V O C A L    S A M P L E R",aqua,14,700,DT_CENTER);
-    text(48,145,984,51,L"拖入 WAV，选出想弹的声音",fg,30,700,DT_CENTER);
-    text(48,202,984,34,L"单人干声   ·   最长 60 秒   ·   每组 1 至 16 片",muted,16,500,DT_CENTER);
-    for(int i=0;i<213;i++){
+    scene::type(50,117,980,66,L"Find your voice.",54,500,true);
+    text(48,191,984,40,L"拖入一段人声，按停顿自动切片",fg,24,600,DT_CENTER);
+    text(48,237,984,28,L"最长 60 秒    /    每组 1 至 16 片    /    支持 WAV 和 VCS 工程",muted,15,500,DT_CENTER);
+    for(int i=0;i<157;i++){
         float ph=i*.135f;
-        int h=2+int(39*pow(abs(sin(ph*.41f)),1.7f)*(.28f+.72f*abs(cos(ph*2.7f))));
-        box(62+i*4,291-h,3,2*h,tint(lilac,lime,i/212.f),1);
+        int h=2+int(25*pow(abs(sin(ph*.41f)),1.7f)*(.28f+.72f*abs(cos(ph*2.7f))));
+        box(227+i*4,303-h,2,2*h,tint(yellow,green,i/156.f),1);
     }
-    button(101,410,365,260,49,L"选择 WAV 或 VCS 工程",true,lime);
+    button(101,435,362,210,49,L"选择音频或工程",true,fg);
     const wchar_t* titles[]={L"录一条人声",L"听到满意再切",L"让吉他开口"};
     const wchar_t* one[]={L"每字约 250–500 ms",L"单击试听，拖选后自动播放",L"应用音色，连接声卡"};
     const wchar_t* two[]={L"字间留 120–200 ms 的停顿",L"按回车将选区加入切片",L"关闭硬件直通，点「纯效果」"};
     for(int i=0;i<3;i++){
         int x=24+350*i;
-        panelAt(x,475,332,181);
-        text(x+22,492,70,26,number(i),aqua,15,700);
-        text(x+22,524,282,35,titles[i],fg,21,700);
-        text(x+22,570,286,28,one[i],muted,15);
-        text(x+22,599,286,28,two[i],muted,15);
+        heading(x+24,501,number(i).c_str(),titles[i]);
+        text(x+24,554,282,28,one[i],fg,15);
+        text(x+24,587,282,28,two[i],muted,15);
     }
 }
 void draw(){
     const bool free=!busy(),draft=range(),has=count()>0;
-    logo(true);
-    button(105,773,19,118,38,L"操作指南",free);
-    button(101,905,19,151,38,L"打开 WAV",free,lime);
-    if(resume)text(688,18,80,38,L"已暂停",yellow,14,600,DT_CENTER);
+    logo(true,free);
+    button(101,905,19,151,38,L"打开 WAV",free,fg);
+    if(resume)text(740,18,145,38,L"演奏已暂停",yellow,14,600,DT_CENTER);
     if(!loaded())empty();
     else{
-        panelAt(24,82,1032,365);
         text(46,95,340,33,title,fg,18,700);
         text(390,95,212,33,fmt(length()/double(SR),2)+L" s    /    48 kHz",muted,14);
         button(134,606,95,123,32,draft?L"放大选区":L"放大当前片",free&&(has||draft));
@@ -529,7 +528,6 @@ void draw(){
                 fmt(playbackPos.load()/double(SR),2)+L" / "+fmt(sound.size()/double(SR),2)+L" s",aqua,15,600);
         }else text(401,390,243,39,(draft?L"选区    ":has?L"切片    ":L"全段    ")+ms(to-from),draft?aqua:fg,16,600);
         text(640,390,394,39,seconds(from)+L"     –     "+seconds(to),muted,15,500,DT_RIGHT);
-        panelAt(24,461,1032,195);
         if(draft){
             const bool enough=finish-start>=slices::minimum;
             int intersect=0;
@@ -558,7 +556,7 @@ void draw(){
                     button(200+i,x,517,56,40,number(i),free,col);
                     if(i==selected)box(x+8,559,40,2,lime,0);
                 }else{
-                    box(x,517,56,40,ink,7);text(x,517,56,40,number(i),RGB(75,85,106),14,500,DT_CENTER);
+                    box(x,517,56,40,ink,7);text(x,517,56,40,number(i),RGB(153,139,126),14,500,DT_CENTER);
                 }
             }
             if(has){
@@ -577,7 +575,6 @@ void draw(){
             }else text(46,580,978,38,L"拖动上方波形，选取要做成音色的人声。",aqua,17,600,DT_CENTER);
         }
     }
-    panelAt(24,671,1032,69);
     button(102,46,685,147,40,L"恢复内置音色",free&&custom.count);
     button(112,204,685,122,40,L"保存工程",free&&has&&!draft);
     if(busy()){
@@ -587,7 +584,7 @@ void draw(){
         text(832,686,202,40,L"制作中   "+to_wstring(done)+L" / "+to_wstring(total),lime,15,600,DT_RIGHT);
     }else{
         text(342,685,455,40,draft?L"请先加入选区，或按 Esc 取消。":L"应用仅本次有效。下次复用可保存工程。",muted,14,400,DT_RIGHT);
-        button(113,815,685,219,40,L"应用到演奏   →",has&&!draft,lime);
+        button(113,815,685,219,40,L"应用到演奏   →",has&&!draft,fg);
     }
     status(info);
 }

@@ -34,3 +34,18 @@ A1 是单音台架的前级、差分接收和音量板，搭配外置 Nano R16N1
 装好 KiCad 9 标准库和 Python NumPy，执行 `python hardware/analog-a1/check.py` 检查 ERC、DRC、网表和小信号传输。模型采用理想运放、二极管截止、ADC 23 kΩ、输入微调 50%、输出接近最大、100 kΩ 外部负载。220 Hz 下计算输入阻抗约 1.00 MΩ，输入至 ADC 约 0.285 V/V，差分到输出约 0.499 V/V。未包含芯片非线性和寄生参数。
 
 原理图与 PCB 使用 [KiCad 标准库](https://www.kicad.org/libraries/license/) 的符号和封装，适用其设计使用例外。项目中的自有文件遵循仓库许可证。
+
+## 嘉立创代焊
+
+按单板、顶面插件询价。A1 没有表贴器件。先确认服务支持纯插件手焊，并逐项检查可焊物料、交期和报价。[工艺能力](https://www.jlc-smt.com/vtechnology)列出的标准型有尺寸、工艺边和 Mark 点要求，A1 裸板为 100 × 69 mm，无工艺边和 Mark 点。如订单需要拼板，请先确认平台的代拼方式。
+
+使用 KiCad 9、Python 3 和 openpyxl，从原 A1 单板 Gerber 压缩包生成[坐标](https://www.jlc-smt.com/help_document/id/53182.html)和[装配 BOM](https://www.jlc-smt.com/help_document/id/19337.html)。运行目录为工程根目录。
+
+```sh
+python hardware/analog-a1/assembly.py Vocoooder-A1-Gerber.zip /tmp/a1-assembly
+```
+
+- 上传同一批生成的 A1CPL.xlsx 和 A1BOM.xlsx。CSV 是备用格式。原 BOM.csv 是备料清单，包含另装件和备品数量，不能直接配坐标上传。
+- 16 种、32 位、77 个插件焊点。U1、U2 只装 C2874007 圆孔座，两个缺口朝 J1。C640399 运放另备两片，检查电源后断电插入。J1–J5 留空。RV2、音频插座和核心板均在板外。
+- 中心坐标原点为板框左下角，毫米，X 向右、Y 向上。转换为原 Gerber 坐标时，X 加 55，Y 减 132。KiCad 直插封装的原点在 1 脚，不能直接用作中心。角度沿用 KiCad 顶视方向，平台封装零度可能不同，请复核预览和 DFM。
+- J1 朝上时，D1、D2 色环朝右，D3、D4 色环朝上。C1、C4、C8、C11 正极均朝左。RV1 的第 1 脚在右。

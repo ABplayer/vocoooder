@@ -82,3 +82,8 @@ nano-a1: sampler/build/a1.bin
 	cd $(NANO_DIR)/clarity && scons --board=$(NANO_BOARD) -j4
 	cp $< $(A1DIR)/voice.bin
 	python $(NANO_DIR)/check_image.py $(A1DIR)
+
+.PHONY: example
+example: sampler/build/example
+sampler/build/example: examples/play.cpp sampler/build/desktop-bank.cpp sampler/player.h sampler/bank.h sampler/articulation.h dsp/input.h $(wildcard sampler/third_party/bellows/*.h sampler/third_party/bellows/*/*.h)
+	$(CXX) $(CXXFLAGS) -DVOCO_SAMPLER -Isampler -Isampler/third_party $< sampler/build/desktop-bank.cpp -o $@

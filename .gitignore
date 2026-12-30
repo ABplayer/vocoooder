@@ -56,3 +56,4 @@ private/
 /hardware/sifli/clarity/.config
 /hardware/sifli/clarity/rtconfig.h
 /hardware/sifli/clarity/cconfig.h
+/macos/build/

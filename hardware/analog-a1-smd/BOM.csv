@@ -1,0 +1,16 @@
+﻿Comment,Designator,Footprint,嘉立创元件编号,数量,规格,核对链接
+MCP6022T-I/SN,"U1,U2",SOIC-8,C57639,2,"MCP6022 • SOIC-8, 1.27 mm",https://item.szlcsc.com/58675.html
+TC33X-2-103E,RV1,"SMD-3P,3.8x3.6mm",C719176,1,10kΩ ±25% • TC33X-2 顶调,https://item.szlcsc.com/762158.html
+1N4148WS,"D1,D2,D3,D4",SOD-323,C2128,4,1N4148WS • K=1,https://item.szlcsc.com/2485.html
+0805W8F1000T5E,"R1,R13",0805,C17408,2,100Ω ±1% 125mW,https://www.lcsc.com/product-detail/C17408.html
+ARG03BTC1002,"R2,R3,R10,R11",0603,C309083,4,10kΩ ±0.1% 薄膜,https://item.szlcsc.com/292745.html
+0603WAF4701T5E,"R4,R6",0603,C23162,2,4.7kΩ ±1%,https://item.szlcsc.com/23889.html
+0603WAF1004T5E,"R5,R12",0603,C22935,2,1MΩ ±1%,https://item.szlcsc.com/23662.html
+0603WAF1001T5E,R7,0603,C21190,1,1kΩ ±1%,https://item.szlcsc.com/21904.html
+ARG03BTC2002,"R8,R9",0603,C335084,2,20kΩ ±0.1% 薄膜,https://item.szlcsc.com/313528.html
+0603WAF1003T5E,R14,0603,C25803,1,100kΩ ±1%,https://item.szlcsc.com/26546.html
+EMK316BBJ476ML-T,C1,1206,C385907,1,47µF 16V X5R ±20%,https://item.szlcsc.com/359908.html
+CC0603KRX7R9BB104,"C2,C3,C5,C6",0603,C14663,4,100nF 50V X7R ±10%,https://item.szlcsc.com/15331.html
+CL21A106KAYNNNE,"C4,C8,C11",0805,C15850,3,10µF 25V X5R ±10%,https://item.szlcsc.com/16532.html
+FN18N470J500PSG,C7,0603,C525253,1,47pF 50V C0G ±5%,https://item.szlcsc.com/543380.html
+TCC0805X7R105K500DTS,"C9,C10",0805,C344178,2,1µF 50V X7R ±10%,https://item.szlcsc.com/322730.html

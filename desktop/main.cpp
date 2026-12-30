@@ -11,6 +11,8 @@
 #include <deque>
 #ifdef VOCO_SAMPLER
 #include <future>
+#include <gdiplus.h>
+#include <shlwapi.h>
 #include "../sampler/slices.h"
 void engine_bank(Engine*, const slices::Bank&);
 slices::Bank custom;
@@ -335,9 +337,15 @@ double zoom=1;
 int dx=0,dy=0;
 int px(int v){return int(round(v*zoom));}
 RECT rect(int x,int y,int w,int h){return {dx+px(x),dy+px(y),dx+px(x+w),dy+px(y+h)};}
+#ifdef VOCO_SAMPLER
+constexpr COLORREF bg=RGB(22,19,17),panel=RGB(36,32,29),raised=RGB(65,58,53),
+    fg=RGB(255,251,245),muted=RGB(207,197,184),green=RGB(184,222,193),
+    yellow=RGB(255,198,120),red=RGB(255,138,118),blue=RGB(173,208,230),violet=RGB(227,188,245);
+#else
 constexpr COLORREF bg=RGB(11,14,21),panel=RGB(23,28,40),raised=RGB(43,51,70),
     fg=RGB(239,244,245),muted=RGB(166,181,194),green=RGB(150,237,180),
     yellow=RGB(255,206,128),red=RGB(255,118,106),blue=RGB(123,199,255),violet=RGB(197,166,255);
+#endif
 constexpr COLORREF colors[]={blue,violet,green};
 HDC dc;
 HFONT comboFont;
@@ -369,12 +377,22 @@ void text(int x,int y,int w,int h,const wstring& s,COLORREF c=fg,int size=15,int
 void button(int id,int x,int y,int w,int h,const wstring& label,bool enabled=true,COLORREF c=raised){
     if(enabled) buttons.push_back({rect(x,y,w,h),id});
     auto ink=c==raised?fg:bg;
+#ifdef VOCO_SAMPLER
+    bool over=enabled&&id==hover;
+    if(!enabled)c=RGB(49,44,40);
+    else if(over)c=c==raised?RGB(95,82,69):c==fg?RGB(255,235,207):
+        RGB((3*GetRValue(c)+255)/4,(3*GetGValue(c)+255)/4,(3*GetBValue(c)+255)/4);
+    int radius=min(12,h/3);
+    box(x,y-over,w,h,c,radius);
+    text(x,y-over,w,h,label,enabled?ink:RGB(160,149,137),15,600,DT_CENTER);
+#else
     if(enabled && id==hover){
         if(c==raised)c=RGB(65,78,100);
         else c=RGB((3*GetRValue(c)+255)/4,(3*GetGValue(c)+255)/4,(3*GetBValue(c)+255)/4);
     }
     box(x,y,w,h,enabled?c:RGB(33,41,49),7);
     text(x,y,w,h,label,enabled?ink:RGB(113,130,145),15,600,DT_CENTER);
+#endif
 }
 void param(int id,int y,const wstring& title,const wstring& value){
     text(44,y,104,34,title,muted);
@@ -430,6 +448,7 @@ void wave(int c,int y){
     if(fill>0) box(386,y+94,fill,4,pk>.99f?red:col,0);
 }
 #ifdef VOCO_SAMPLER
+#include "../sampler/scene.hpp"
 #include "../sampler/desk.hpp"
 #include "../sampler/editor.hpp"
 #endif
@@ -447,7 +466,11 @@ void paint(){
     FillRect(dc,&area,backdrop); DeleteObject(backdrop);
     buttons.clear();
 #ifdef VOCO_SAMPLER
-    if(editor::visible) editor::draw();
+    auto page=scene::home?scene::View::Home:!editor::visible?scene::View::Desk:
+        editor::loaded()?scene::View::Editor:scene::View::Empty;
+    scene::room->paint(area.right,area.bottom,page);
+    if(scene::home)scene::welcome(area.right,area.bottom);
+    else if(editor::visible) editor::draw();
     else desk::draw();
 #else
     {
@@ -558,6 +581,13 @@ void chooseDir(){
 void action(int id){
 #ifdef VOCO_SAMPLER
     if(editor::visible){editor::action(id);return;}
+    if(id==scene::toHome&&!live&&!playing&&!sim){scene::navigate(true);return;}
+    if(id==scene::toDesk){scene::navigate(false);return;}
+    if(id==scene::toggleMotion){scene::motion=!scene::motion;InvalidateRect(win,nullptr,FALSE);return;}
+    if(id==scene::slicingHelp){editor::action(105);return;}
+    if(id==scene::importFile&&!live&&!playing&&!sim){
+        editor::action(101);return;
+    }
     if(id>=60 && id<64)desk::menu(id-60);
     if(id>=50 && id<=52 && !playing){
         articulationMode=id-50;
@@ -638,6 +668,14 @@ LRESULT CALLBACK proc(HWND hwnd,UINT msg,WPARAM wp,LPARAM lp){
     case WM_PAINT: paint(); return 0;
     case WM_TIMER:{
 #ifdef VOCO_SAMPLER
+        if(scene::home){
+            static ULONGLONG last=0;
+            auto now=GetTickCount64();
+            if(scene::motion&&now-last>=60&&!IsIconic(win)&&GetForegroundWindow()==win){
+                last=now;InvalidateRect(win,nullptr,FALSE);
+            }
+            return 0;
+        }
         if(editor::visible){editor::tick();return 0;}
 #endif
         bool wasActive=sim||live||playing;
@@ -674,7 +712,11 @@ LRESULT CALLBACK proc(HWND hwnd,UINT msg,WPARAM wp,LPARAM lp){
         return 0;
     }
     case WM_KEYDOWN:
-        if(editor::visible && !(lp&(1L<<30)))editor::key(int(wp));
+        if(lp&(1L<<30))return 0;
+        if(editor::visible)editor::key(int(wp));
+        else if(scene::home&&(wp==VK_RETURN||wp==VK_SPACE))action(scene::toDesk);
+        else if(wp==VK_ESCAPE)action(scene::toHome);
+        else if(wp=='O'&&(GetKeyState(VK_CONTROL)&0x8000))action(scene::importFile);
         return 0;
 #endif
     case WM_MOUSEMOVE:{
@@ -747,6 +789,12 @@ int WINAPI wWinMain(HINSTANCE inst,HINSTANCE,LPWSTR args,int show){
     if(SUCCEEDED(SHGetFolderPathW(nullptr,CSIDL_PERSONAL|CSIDL_FLAG_CREATE,nullptr,0,path)))
         baseDir=fs::path(path)/L"Vocoooder";
     else baseDir=fs::current_path()/L"Vocoooder";
+#ifdef VOCO_SAMPLER
+    scene::Room room;
+    scene::room=&room;
+    BOOL animations=TRUE;
+    if(SystemParametersInfoW(SPI_GETCLIENTAREAANIMATION,0,&animations,0))scene::motion=animations;
+#endif
     WNDCLASSW wc{};
     wc.hInstance=inst; wc.lpfnWndProc=proc; wc.lpszClassName=L"VocoooderStudio";
     wc.hCursor=LoadCursor(nullptr,IDC_ARROW);

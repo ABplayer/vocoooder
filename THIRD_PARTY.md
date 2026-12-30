@@ -2,7 +2,7 @@
 
 项目原创代码和文档使用 GPL-2.0-only。第三方组件按各自许可使用。分发可执行文件时请同时履行 GPL 第 3 条的对应源码提供义务，并核对实际打包的依赖和运行库。
 
-- Windows 构建下载 [miniaudio 0.11.22](https://github.com/mackron/miniaudio/tree/0.11.22) 并验证 SHA-256，选择其 MIT No Attribution 选项。见 [原许可文本](desktop/miniaudio-license.txt)。
+- Windows 和 macOS 构建下载 [miniaudio 0.11.22](https://github.com/mackron/miniaudio/tree/0.11.22) 并验证 SHA-256，选择其 MIT No Attribution 选项。见 [原许可文本](desktop/miniaudio-license.txt)。
 - Python 工具通过 pip 安装 [NumPy](https://github.com/numpy/numpy)、[SciPy](https://github.com/scipy/scipy)（BSD-3-Clause）和 [miniaudio Python 绑定](https://github.com/irmen/pyminiaudio)（MIT）。浏览器自动化测试使用 [Playwright](https://github.com/microsoft/playwright)（Apache-2.0）。这些依赖不随本仓库代码分发。
 - [GuitarVocoder](https://github.com/duncanwold/GuitarVocoder/tree/3343aaf8f1654b0a8b223a3fee442be6f7b8bc34)（Duncan Wold / Yacht Pockets，MIT）提供清辅音处理的设计参考。本项目自行实现采样字头分析，没有引入该项目的代码、音频或 JUCE 依赖。
 - [GuitarPedal](https://github.com/ABplayer/GuitarPedal) 提供了浏览器配置和离线切换的设计参考。[Daisy](https://docs.daisy.audio/hardware/) 是硬件选型参考。本仓库未复制这些项目的固件或 PCB 文件。
@@ -18,10 +18,16 @@
 | [libDaisy](https://github.com/electro-smith/libDaisy/tree/d74d16d43e4b3079725552ea9bbabc0114292ce7) | Seed3 音频回调、初始化及构建支持。[MIT](https://github.com/electro-smith/libDaisy/blob/d74d16d43e4b3079725552ea9bbabc0114292ce7/LICENSE)，Copyright (c) 2019 Electrosmith | SDK、子模块和引导程序由开发者单独获取。 |
 | [miniaudio](desktop/miniaudio-license.txt) 0.11.22 | Windows 录音、监听和回放。选用 MIT-0，Copyright 2025 David Reid | 复用工作台的下载与校验步骤，仓库保留所选许可文本。 |
 
+## Mac 与发布包
+
+- [PortAudio](https://www.portaudio.com/) 通过 Core Audio 接收与播放音频。[许可](macos/portaudio-license.txt)为 MIT。采用 v19.7.0 头文件和 [sounddevice 0.5.2](https://pypi.org/project/sounddevice/0.5.2/) 发布的 Universal 2 动态库，分发时保留许可。只提取动态库，不运行 Python 绑定。[下载脚本](macos/deps.py)固定来源与 SHA-256。
+- macOS 使用系统 AppKit、QuartzCore 和 Foundation。miniaudio 在该平台只解码 WAV。交叉构建使用 Zig 0.14.1 提供的 LLVM libc++ 运行库，遵循 [Apache-2.0 WITH LLVM-exception](https://llvm.org/LICENSE.txt)。本地临时签名由 apple-codesign 工具完成。
+- [上壳构想](docs/img/enclosure.jpg) 为本项目生成的外观示意。原理图、PCB 与渲染图供工程评审，机械与电气性能需在实板复核。
+
 ## 构建与分发边界
 
 - 本仓库发布源代码。自备音频、预制 PCM、录音、生成的 `bank.cpp` 与可执行文件均不随代码发布。使用者需确认嵌入音频的授权范围。
-- 分发 Windows 构建时，请保留本项目 GPL-2.0-only、WORLD BSD-3-Clause 和 Bellows MIT 声明，按实际构建提供对应源码、生成音色及构建所需的脚本与说明。合成测试素材可以由仓库脚本本地生成。
+- 分发桌面构建时，请保留本项目 GPL-2.0-only、WORLD BSD-3-Clause 和 Bellows MIT 声明，另附所用字体、平台音频库与运行库许可，按实际构建提供对应源码、生成音色及构建所需的脚本与说明。合成测试素材可以由仓库脚本本地生成。
 - libDaisy 的 [SDK 子模块](https://github.com/electro-smith/libDaisy/blob/d74d16d43e4b3079725552ea9bbabc0114292ce7/.gitmodules) 有各自的许可。固定版本中，[CMSIS_5](https://github.com/ARM-software/CMSIS_5/blob/2b7495b8535bdcb306dac29b9ded4cfb679d7e5c/LICENSE.txt)、[CMSIS-DSP](https://github.com/ARM-software/CMSIS-DSP/blob/3a04f817a4380c00ff51f9bcdc6c4e4bb7a18b80/LICENSE.txt) 和 [STM32H7 设备支持](https://github.com/STMicroelectronics/cmsis_device_h7/blob/6dac8c24d7b38ab20806d27dd7d8285a6433b8f7/LICENSE.md) 的顶层许可为 Apache-2.0，[STM32H7 HAL](https://github.com/STMicroelectronics/stm32h7xx_hal_driver/blob/404a70d4c19c124636c78801ff7c0dbc87bc4256/LICENSE.md) 为 BSD-3-Clause，[USB Device](https://github.com/STMicroelectronics/stm32_mw_usb_device/blob/7b5e6886d2f11ad15d2b46364e8a96984358f639/LICENSE.md) 使用 ST SLA0044。
 - **本仓库不发布合并后的 Seed3 固件。** Apache-2.0 与 GPL-2.0-only 存在[许可兼容性问题](https://www.gnu.org/licenses/license-list.html#apache2)，ST 专用条款也有额外限制。公开分发前须按实际包含、链接的文件和运行库逐项核对，先解决冲突或取得相应授权。仅附上许可文件不能消除这些冲突。
 
@@ -34,3 +40,9 @@
 ## A1 模拟板
 
 原理图符号和 PCB 封装取自 [KiCad 标准库](https://www.kicad.org/libraries/license/)，按 CC BY-SA 4.0 及其电子设计例外使用。A1 电路与布线是本项目设计。
+
+## 界面素材
+
+- [Inter](https://github.com/rsms/inter) Regular 和 SemiBold 由 Google Fonts 提供，Copyright 2020 The Inter Project Authors。分发字体时保留 [SIL Open Font License 1.1](sampler/art/inter-OFL.txt)。
+- [Cormorant Garamond](https://github.com/CatharsisFonts/Cormorant) Medium Italic 由 Google Fonts 提供，Copyright 2015 the Cormorant Project Authors。分发字体时保留 [SIL Open Font License 1.1](sampler/art/cormorantgaramond-OFL.txt)。
+- `sampler/art/pavilion.jpg` 是为本项目生成的吉他场景，可随项目按 GPL-2.0-only 使用。Windows 主线通过系统 GDI+ 绘制，网页使用本地资源。两者均无需联网下载图片、字体或视频。

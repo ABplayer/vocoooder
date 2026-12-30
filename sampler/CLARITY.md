@@ -1,5 +1,9 @@
 # 清晰档声音基准 · beta2.8.1
 
+[返回首页](../README.md) · [最小播放器](../examples/README.md) · [Nano A1](../hardware/sifli/A1.md)
+
+桌面版进入 beta2.9.0 后继续使用本页的 beta2.8.1 基准。
+
 **已冻结 Windows 单音采样器的「清晰」档（2）。** 后续板端开发以本版的起音、音高、辅音与元音交接、循环延音和停弦响应为目标。保留原版和字头档用于对照。[Nano A1](../hardware/sifli/A1.md) 已交叉编译，Nano A0 与 Seed3 使用四音区。
 
 ## 冻结范围与验收

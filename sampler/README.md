@@ -1,8 +1,8 @@
-# Vocoooder beta2.8.1 · 单音采样器
+# Vocoooder beta2.9.0 · 单音采样器
 
 [项目首页](../README.md) · [开发路线](../STATUS.md) · [硬件台架](../hardware/README.md) · [Windows 构建](../desktop/BUILD.md) · [从旧版迁移](../CHANGELOG.md)
 
-Windows、思澈 Nano 和 Daisy Seed3 共用 [player.h](player.h)。播放器按顺序触发当前音色的所有音节，下一次从第一片重新开始。吉他控制触发、门控和音高，延音随琴弦衰减小幅减弱。效果输出只有采样声。Windows 支持[导入 WAV、编辑、试听和保存工程](WAV.md)。内置音色在编译时写入。浏览器导出的 VCB1 包请在[实验工作台](../desktop/BUILD.md#实验工作台)中试用。
+Windows、[macOS](../macos/README.md)、思澈 Nano 和 Daisy Seed3 共用 [player.h](player.h)。播放器按顺序触发当前音色的所有音节，下一次从第一片重新开始。吉他控制触发、门控和音高，延音随琴弦衰减小幅减弱。效果输出只有采样声。Windows 支持[导入 WAV、编辑、试听和保存工程](WAV.md)。内置音色在编译时写入。浏览器导出的 VCB1 包请在[实验工作台](../desktop/BUILD.md#实验工作台)中试用。
 
 ## 本地构建与验证
 
@@ -16,7 +16,7 @@ python -m unittest discover -s sampler -p test_vowel.py -v
 make windows CC=x86_64-w64-mingw32-gcc-posix CXX=x86_64-w64-mingw32-g++-posix
 ```
 
-切片测试检查解码、间距分割、音色工程和循环。Python 测试检查元音选择、音色区分和循环边界。采样器测试检查静音、16 个字头与元音的衔接、板端 64 个、桌面 288 个采样区域的启动、循环和释放。交叉编译需要 MinGW-w64 POSIX、curl、sha256sum、tar、gzip 和 cmp，输出 `sampler/build/Vocoooder-beta2.8.1.exe`。首次编译会下载并校验 miniaudio 和 WORLD 的源代码。
+切片测试检查解码、间距分割、音色工程和循环。Python 测试检查元音选择、音色区分和循环边界。采样器测试检查静音、16 个字头与元音的衔接、板端 64 个、桌面 288 个采样区域的启动、循环和释放。交叉编译需要 MinGW-w64 POSIX、curl、sha256sum、tar、gzip 和 cmp，输出 `sampler/build/Vocoooder-beta2.9.0.exe`。首次编译会下载并校验 miniaudio 和 WORLD 的源代码。
 
 `make sampler-test`、`make nano` 和 `make seed3` 使用 `sampler/build/bank.cpp`。`make desktop-test` 和 `make windows` 单独使用 `sampler/build/desktop-bank.cpp`。缺少该文件时生成合成测试音色，存在时直接复用。修改素材或预处理脚本后请主动重新生成。清理构建目录前请备份原始素材。
 
@@ -29,6 +29,8 @@ sampler/build/test < test.f32 > wet.f32 2> sampler/trace.csv
 `trace.csv` 各列依次为 5 ms 块序号、累计音节、当前目标 Hz、音区索引、最近置信度、静音计数和等待状态。Windows 采样器的 `--sampler-test` 参数从当前目录读取 `test.f32`，生成三轨和报告。旧参数 `--fixed-test` 仍可使用。
 
 ## 电脑试弹
+
+以下步骤以 Windows 为例。Mac 预览版见[平台使用说明](../macos/README.md)。只想读核心逻辑可先跑[最小例子](../examples/README.md)。
 
 1. 吉他接声卡 INST / Hi-Z 输入，选择同一声卡的输入、输出和吉他所在通道。关闭 Direct Monitor，先把耳机或音箱音量调低。
 2. 连接后确认 DRY 有信号。建议最重拨弦峰值在 −12 到 −6 dBFS 之间。点击「纯效果」开始监听。默认请求 128 帧缓冲，若有爆音，先断开再试 256 或 512 帧。
@@ -79,17 +81,17 @@ make -C ../libDaisy -j4
 make seed3
 ```
 
-目标为 `sampler/build/Vocoooder-Seed3-beta2.8.1.bin`，使用 Daisy Bootloader 的 QSPI 布局。SDK 位于其他目录时请传入 `LIBDAISY_DIR` 的绝对路径。电脑端的门限调整和监听设置不会写入板上。
+目标为 `sampler/build/Vocoooder-Seed3-beta2.9.0.bin`，使用 Daisy Bootloader 的 QSPI 布局。SDK 位于其他目录时请传入 `LIBDAISY_DIR` 的绝对路径。电脑端的门限调整和监听设置不会写入板上。
 
 ## 板上试验
 
-先核对[首轮台架接线、测试信号与记录表](../hardware/README.md)。Windows 的临时音色和 VCS 工程不会随固件自动写入板上。
+先核对[首轮台架接线、测试信号与记录表](../hardware/seed3.md)。Windows 的临时音色和 VCS 工程不会随固件自动写入板上。
 
 **这是 QSPI 应用，不能直接用 STM32 内置 DFU 写入 0x08000000。** 首次刷机将覆盖已有程序，先保存已有工程、可恢复的固件和必要数据。确认实物型号为 Daisy Seed3。仅编译和离线验证，尚未实测实板。
 
 1. 先断电接线。按 [Seed3 手册](https://daisy.nyc3.cdn.digitaloceanspaces.com/products/seed3/Daisy_Seed3_datasheet.pdf) 图 1.5 在板外连接 20 脚 AGND 和 40 脚 DGND。复核引脚方向。吉他通过高阻缓冲及配套耦合和偏置电路进 16 脚 Audio In 1。18 脚 Audio Out 1 经输出电路接音箱乐器输入。19 脚输出相同的单声道信号，两个输出不要短接。图 3.4、3.5 是乐器级接法。用声卡线路信号上台架时参考图 3.2、3.3。不可用功放扬声器输出驱动板子，也不要让裸板直接驱动无源音箱或耳机。
 2. 用 USB-C 数据线连接。若没有兼容的 Daisy Bootloader，按住 BOOT，按下再松开 RESET，再松开 BOOT，进入 STM32 系统 DFU。使用 [官方 Web Programmer](https://flash.daisy.audio/) 安装官方 Daisy Bootloader（板载 USB，约 2 秒等待版本）。命令行方案为在仓库根目录执行 `make -C sampler program-boot`，使用指定 libDaisy 自带的 v6.4 intdfu-2000ms。已有兼容引导时跳过这一步。
-3. 正常复位，**不按住 BOOT 复位**。在 Daisy 引导灯呼吸时按一下 BOOT 延长等待窗口。通过官方网页选本地 `Vocoooder-Seed3-beta2.8.1.bin`，或执行 `make -C sampler program-dfu`。写入起始地址应为 0x90040000。若设备只显示内部 128 KB Flash，请停止并检查当前模式。详见 [官方引导说明](https://docs.daisy.audio/tutorials/_a7_Getting-Started-Daisy-Bootloader/)。
+3. 正常复位，**不按住 BOOT 复位**。在 Daisy 引导灯呼吸时按一下 BOOT 延长等待窗口。通过官方网页选本地 `Vocoooder-Seed3-beta2.9.0.bin`，或执行 `make -C sampler program-dfu`。写入起始地址应为 0x90040000。若设备只显示内部 128 KB Flash，请停止并检查当前模式。详见 [官方引导说明](https://docs.daisy.audio/tutorials/_a7_Getting-Started-Daisy-Bootloader/)。
 4. 正常重启，初始化后每次采样启动，板载用户 LED 点亮约 40 ms。先以低音量弹 17 次单音，确认第 17 次回到首字。再检查快速闷音、长音循环、滑音是否误换字和静音时有无噪声触发。LED 有响应但无声时先核对 18 脚输出与地，完全无响应时检查引导、输入电平与通道。板上无录音、无软件旁通，接通后始终输出纯效果，固定衰减 12 dB。
 
 ## 实现与边界
